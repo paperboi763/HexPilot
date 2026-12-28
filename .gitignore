@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.zip
+.DS_Store
+.env
+.env.*
+*.pem
+*.p12
+*.pfx
+*.key
+*.log
+cache/
+meta/
+current.json
+previous.json
+source.json

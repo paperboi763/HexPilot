@@ -1,0 +1,8 @@
+const {contextBridge,ipcRenderer}=require('electron')
+const invoke=name=>(...args)=>ipcRenderer.invoke(name,...args)
+const listen=name=>fn=>ipcRenderer.on(name,(_,payload)=>fn(payload))
+contextBridge.exposeInMainWorld('client',{
+ configure:invoke('configure'),initial:invoke('state'),refresh:invoke('refresh'),login:invoke('login'),show:invoke('show'),
+ windows:invoke('windows'),photo:invoke('photo'),focus:invoke('overlayFocus'),
+ onState:listen('state'),toggle:listen('toggle'),closed:listen('overlayClosed')
+})

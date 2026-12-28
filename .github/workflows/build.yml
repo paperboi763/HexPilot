@@ -1,0 +1,68 @@
+name: HexPilot Desktop
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            arch: arm64
+            label: Mac-Apple-Silicon
+          - os: macos-latest
+            arch: x64
+            label: Mac-Intel
+          - os: windows-latest
+            arch: x64
+            label: Windows-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      HEXPILOT_URL: ${{ vars.HEXPILOT_URL }}
+      ARCH: ${{ matrix.arch }}
+      LABEL: ${{ matrix.label }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run configure
+        if: env.HEXPILOT_URL != ''
+      - run: npm test
+      - run: npm run pack -- --arch=${{ matrix.arch }}
+        env:
+          DEBUG: electron-packager
+      - name: Mac-App lokal signieren und verpacken
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -eu
+          mkdir HexPilot
+          mv "dist/HexPilot-darwin-$ARCH/HexPilot.app" HexPilot/
+          cp Schnellstart.txt HexPilot/
+          codesign --force --deep --sign - HexPilot/HexPilot.app
+          codesign --verify --deep --strict HexPilot/HexPilot.app
+          ditto -c -k --sequesterRsrc --keepParent HexPilot "HexPilot-$LABEL.zip"
+      - name: Windows-App verpacken
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Move-Item "dist/HexPilot-win32-$env:ARCH" HexPilot
+          Copy-Item Schnellstart.txt HexPilot/
+          if (!(Test-Path 'HexPilot/HexPilot.exe')) { throw 'HexPilot.exe fehlt' }
+          Compress-Archive -Path HexPilot -DestinationPath "HexPilot-$env:LABEL.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Download-${{ matrix.label }}
+          path: HexPilot-${{ matrix.label }}.zip
+          compression-level: 0
+          if-no-files-found: error

@@ -1,0 +1,62 @@
+HexPilot Desktop 1.2   |   TFT für macOS und Windows
+
+Einrichten
+──────────
+Mac ab macOS 13
+Über das Apple-Menü „Über diesen Mac“ öffnen. Steht dort ein Apple-Chip
+wie M1, M2 oder neuer, das Paket Apple-Silicon verwenden. Für einen
+Intel-Prozessor das Intel-Paket verwenden. ZIP im Finder entpacken und
+HexPilot.app vor dem ersten Start in „Programme“ ziehen.
+
+Windows 10 oder 11, x64
+ZIP vollständig in einen festen Ordner entpacken. HexPilot.exe im Ordner
+HexPilot starten. Die übrigen Dateien müssen neben der EXE bleiben.
+
+Testversion
+Die Mac-Pakete sind lokal ad hoc signiert und nicht von Apple notarisiert.
+Die Windows-App hat keine Herausgebersignatur. Das System kann den Start
+warnend melden oder blockieren. Sicherheitsfunktionen nicht abschalten.
+Es gibt keinen automatischen Download oder Austausch von Programmcode.
+
+Mit dem Meta-Server verbinden
+─────────────────────────────
+Beim ersten Start die öffentliche HTTPS-Adresse des Betreibers eingeben und
+„Verbinden“ wählen. Ist die Adresse im Download hinterlegt, startet der
+Abruf automatisch. In den Einstellungen (Zahnrad) lässt sich die Adresse
+ändern. Keine Passwörter oder Zugriffsschlüssel eingeben.
+
+Der Server aktualisiert die Daten alle sechs Stunden. Der laufende Client
+fragt alle 15 Minuten nach Änderungen. „Jetzt abgleichen“ lädt den Stand
+des Servers. Nach dem ersten erfolgreichen Abruf bleibt der letzte Stand
+auch offline verfügbar. Deine Strategien und Screenshots bleiben lokal.
+Der Server und die Anbieter von Spielgrafiken erhalten Verbindungsdaten.
+
+Schließt du das Fenster, läuft HexPilot im Hintergrund weiter. Zum Beenden
+das Symbol in der Menüleiste oder im Infobereich verwenden. Über das
+Zahnrad kannst du den Start bei der Anmeldung ein- oder ausschalten.
+
+Strategien mitnehmen
+────────────────────
+In der bisherigen Browser-Version unter Zahnrad „Exportieren“ wählen.
+Die erzeugte JSON-Datei im Desktop-Client über Zahnrad → Importieren laden.
+Zum Wechsel zwischen Geräten ebenfalls Export/Import verwenden.
+Gespeicherte Strategien behalten ihre Aufstellung auch bei einer neuen Rangfolge.
+
+Im Spiel
+────────
+TFT im randlosen Fenster starten und „Overlay starten“ wählen. Das Overlay
+bleibt im Vordergrund. Im exklusiven Vollbild kann es verdeckt werden.
+Für Augments eine einzelne Aufnahme des gewählten Fensters oder einen
+Screenshot verwenden. Auf dem Mac kann die Bildschirmaufnahme-Berechtigung
+in „Datenschutz & Sicherheit“ erforderlich sein. Falls die Vorschau schwarz
+bleibt, einen Screenshot mit gut lesbaren Augment-Namen laden.
+Die Erkennung arbeitet lokal. Sie kann Namen verwechseln, deshalb Treffer
+immer abgleichen. Es gibt keine automatischen Klicks oder Spielzüge.
+
+Quellen
+https://www.metatft.com/pro-comps
+https://developer.riotgames.com/docs/tft
+https://developer.riotgames.com/docs/lol#data-dragon
+
+HexPilot ist ein unabhängiges Fanprojekt. Es wird nicht von Riot Games
+unterstützt oder gesponsert. Spielgrafiken und Marken gehören Riot Games.
