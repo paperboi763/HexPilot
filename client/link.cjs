@@ -38,13 +38,15 @@ function validate(r,previous){
 async function fromHost(raw,previous,options={}){
  const url=new URL(origin(raw))
  const secure=url.protocol==='https:'
- const config={hostname:url.hostname,port:url.port||(secure?443:8766),path:'/v1/meta',agent:false,signal:AbortSignal.timeout(14000),headers:{Accept:'application/json','Accept-Encoding':'gzip'}}
+ const config={hostname:url.hostname,port:url.port||(secure?443:8766),path:'/v1/meta',signal:AbortSignal.timeout(14000),headers:{Accept:'application/json','Accept-Encoding':'gzip'}}
  if(secure){
   config.rejectUnauthorized=true
   config.minVersion='TLSv1.2'
   if(options.ca)config.ca=options.ca
   if(options.lookup)config.lookup=options.lookup
  }else{
+  // Only public HTTPS requests should use the configured proxy.
+  config.agent=false
   const ip=(await dns.lookup(url.hostname,{family:4,all:true}).catch(()=>[])).find(a=>privateIP(a.address))?.address
   if(!ip)throw Error('HTTP ist nur im privaten IPv4-Netz erlaubt.')
   config.hostname=ip

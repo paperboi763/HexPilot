@@ -62,3 +62,23 @@ test('15 Minuten zwischen Abrufen, letzter gültiger Stand bei Ausfall und Neust
  assert.deepEqual(restored.data,s.data)
  assert.equal(restored.data.patch,'19.1')
 })
+test('HTTPS berücksichtigt den konfigurierten Proxy und prüft das Zertifikat',async t=>{
+ const https=require('node:https')
+ const {Readable}=require('node:stream')
+ const {EventEmitter}=require('node:events')
+ let options
+ t.mock.method(https,'get',(config,callback)=>{
+  options=config
+  const res=Readable.from([Buffer.from(JSON.stringify(example()))])
+  res.statusCode=200
+  res.headers={'content-type':'application/json'}
+  process.nextTick(callback,res)
+  return new EventEmitter()
+ })
+ const data=await fromHost('https://example.org:8443')
+ assert.equal(data.patch,'19.1')
+ assert.equal(options.agent??https.globalAgent,https.globalAgent)
+ assert.equal(options.rejectUnauthorized,true)
+ assert.equal(options.minVersion,'TLSv1.2')
+ assert.equal(options.path,'/v1/meta')
+})

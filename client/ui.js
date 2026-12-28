@@ -14,7 +14,7 @@ function connection(){
  ${serverError?'<p role="alert" class="warn">'+esc(serverError)+'</p>':''}</div>`
 }
 function welcome(){
- $('#top').innerHTML=`<div class="topin"><div class="brand">${logo}<b>Hex<span>Pilot</span></b></div><small>Desktop · 1.2</small></div>`
+ $('#top').innerHTML=`<div class="topin"><div class="brand">${logo}<b>Hex<span>Pilot</span></b></div><small>Desktop · 1.2.1</small></div>`
  $('#main').className='welcome'
  $('#main').innerHTML=`<section class="panel"><div class="emblem">${logo}</div>
  <h1>Mit HexPilot verbinden</h1><p>Gib die HTTPS-Adresse aus deinem Community-Download ein. Der Client lädt die aktuellen Team-Comps und Augments und speichert sie lokal.</p>

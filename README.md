@@ -1,11 +1,11 @@
-# HexPilot Desktop 1.2
+# HexPilot Desktop 1.2.1
 
 TFT-Begleiter für Windows x64 und macOS auf Apple Silicon und Intel. Vergleiche zwei Teams, verschiebe Einheiten auf dem Brett, speichere Strategien und lies Augment-Namen aus einem selbst gewählten Fenster oder Screenshot aus. Konterhinweise sind regelbasierte Einschätzungen. Prüfe erkannte Namen im Spiel.
 
 ## Als Spieler starten
 
-1. Lade das passende ZIP aus den Releases des Betreibers und entpacke es vollständig. Lies die beiliegende Datei `Schnellstart.txt`.
-2. Öffne HexPilot. Falls kein Meta-Server voreingestellt ist, gib die veröffentlichte HTTPS-Adresse ein. Du kannst sie später über das Zahnrad ändern. Ein Tailscale-Konto ist auf den Spielrechnern überflüssig.
+1. Lade das passende ZIP aus dem [aktuellen Release](https://github.com/paperboi763/HexPilot/releases/latest) und entpacke es vollständig. Lies die beiliegende Datei `Schnellstart.txt`.
+2. Öffne HexPilot. In den Downloads für Version 1.2.1 ist der Community-Server voreingestellt. Bereits gespeicherte Einstellungen bleiben erhalten. Über das Zahnrad kannst du die Verbindung ändern oder trennen. Du brauchst kein Tailscale-Konto.
 3. Der erste Start benötigt einen erreichbaren Server mit gültigen Daten. Nach dem Abruf bleibt der letzte Stand bei Ausfällen verfügbar. Der laufende Client fragt alle 15 Minuten nach Änderungen. Über „Jetzt abgleichen“ prüfst du den Server direkt.
 4. Spiele für das Overlay im randlosen Fenster. Auf dem Mac erfordert eine Fensteraufnahme die macOS-Berechtigung zur Bildschirmaufnahme. Alternativ kannst du ein Bild auswählen.
 

@@ -1,4 +1,4 @@
-HexPilot Desktop 1.2   |   TFT für macOS und Windows
+HexPilot Desktop 1.2.1   |   TFT für macOS und Windows
 
 Einrichten
 ──────────
@@ -12,7 +12,7 @@ Windows 10 oder 11, x64
 ZIP vollständig in einen festen Ordner entpacken. HexPilot.exe im Ordner
 HexPilot starten. Die übrigen Dateien müssen neben der EXE bleiben.
 
-Testversion
+Signierung und Sicherheit
 Die Mac-Pakete sind lokal ad hoc signiert und nicht von Apple notarisiert.
 Die Windows-App hat keine Herausgebersignatur. Das System kann den Start
 warnend melden oder blockieren. Sicherheitsfunktionen nicht abschalten.
@@ -20,10 +20,11 @@ Es gibt keinen automatischen Download oder Austausch von Programmcode.
 
 Mit dem Meta-Server verbinden
 ─────────────────────────────
-Beim ersten Start die öffentliche HTTPS-Adresse des Betreibers eingeben und
-„Verbinden“ wählen. Ist die Adresse im Download hinterlegt, startet der
-Abruf automatisch. In den Einstellungen (Zahnrad) lässt sich die Adresse
-ändern. Keine Passwörter oder Zugriffsschlüssel eingeben.
+Der erste Abruf startet automatisch, wenn eine Adresse hinterlegt ist.
+Die App behält deine bisherige Serverwahl bei. Über das Zahnrad kannst
+du die Adresse ändern oder die Verbindung trennen. Falls die App beim
+Start nach einer Adresse fragt, gib die HTTPS-Adresse deines Betreibers
+ein und wähle „Verbinden“. Keine Passwörter oder Schlüssel eingeben.
 
 Der Server aktualisiert die Daten alle sechs Stunden. Der laufende Client
 fragt alle 15 Minuten nach Änderungen. „Jetzt abgleichen“ lädt den Stand
