@@ -1,63 +1,75 @@
-HexPilot Desktop 1.2.1   |   TFT für macOS und Windows
+HexPilot 1.4.0 · Testversion
 
-Einrichten
-──────────
-Mac ab macOS 13
-Über das Apple-Menü „Über diesen Mac“ öffnen. Steht dort ein Apple-Chip
-wie M1, M2 oder neuer, das Paket Apple-Silicon verwenden. Für einen
-Intel-Prozessor das Intel-Paket verwenden. ZIP im Finder entpacken und
-HexPilot.app vor dem ersten Start in „Programme“ ziehen.
+Windows 10 oder 11 x64
+HexPilot vor der Installation über das Symbol im Infobereich ganz beenden.
+Falls bei einer älteren portablen Version der Autostart aktiviert war, dort
+zuerst deaktivieren. Die MSI-Datei öffnen. Windows Installer installiert
+HexPilot für das aktuelle Benutzerkonto. Anschließend über das Startmenü
+öffnen. Die alte portable Version bleibt in ihrem eigenen Ordner.
+Zum Deinstallieren die Windows-Einstellungen unter Apps verwenden.
 
-Windows 10 oder 11, x64
-ZIP vollständig in einen festen Ordner entpacken. HexPilot.exe im Ordner
-HexPilot starten. Die übrigen Dateien müssen neben der EXE bleiben.
+macOS ab Version 13
+Passendes ZIP im Finder entpacken und HexPilot.app in Programme ziehen.
+Bei M-Chips die Variante Apple Silicon nehmen. Vorher die alte App beenden.
 
-Signierung und Sicherheit
-Die Mac-Pakete sind lokal ad hoc signiert und nicht von Apple notarisiert.
-Die Windows-App hat keine Herausgebersignatur. Das System kann den Start
-warnend melden oder blockieren. Sicherheitsfunktionen nicht abschalten.
-Es gibt keinen automatischen Download oder Austausch von Programmcode.
+Die Windows-Dateien haben keine Herausgebersignatur. Die Mac-App ist ad hoc
+signiert und nicht notarisiert. Sicherheitswarnungen sind möglich. Lass die
+Sicherheitsfunktionen deines Systems aktiviert.
 
-Mit dem Meta-Server verbinden
-─────────────────────────────
-Der erste Abruf startet automatisch, wenn eine Adresse hinterlegt ist.
-Die App behält deine bisherige Serverwahl bei. Über das Zahnrad kannst
-du die Adresse ändern oder die Verbindung trennen. Falls die App beim
-Start nach einer Adresse fragt, gib die HTTPS-Adresse deines Betreibers
-ein und wähle „Verbinden“. Keine Passwörter oder Schlüssel eingeben.
+Erster Start
+Die Meta-Daten laden automatisch. Für den ersten Abruf brauchst du Internet.
+Der Client prüft alle 15 Minuten auf Änderungen und behält bei einem Ausfall
+den letzten Stand. Der Datenanbieter aktualisiert alle sechs Stunden.
+Strategien vor einem Update sicherheitshalber über das Zahnrad exportieren.
 
-Der Server aktualisiert die Daten alle sechs Stunden. Der laufende Client
-fragt alle 15 Minuten nach Änderungen. „Jetzt abgleichen“ lädt den Stand
-des Servers. Nach dem ersten erfolgreichen Abruf bleibt der letzte Stand
-auch offline verfügbar. Deine Strategien und Screenshots bleiben lokal.
-Der Server und die Anbieter von Spielgrafiken erhalten Verbindungsdaten.
+Neu in 1.4
+• Fahrplan zeigt sechs Phasen pro Spielstil. Wähle die Phase selbst.
+• Einkauf enthält Sternziele und Übergangsträger. Die Haken bleiben für jede
+  Comp lokal gespeichert. Zu Beginn einer neuen Partie „Zurücksetzen“ wählen.
+• Items zeigt Karussell-Komponenten, frühe Träger, Ersatz und Rezepte.
+  Die lokale Rezept- und Rollendatenbank gilt für Set 19, Patch 19.2.
+• Pivots vergleicht fertige Items und Champions der Teamvorlagen.
+• Augment-Ränge sind regelbasierte Schätzungen ohne Bezug zum Scan.
+• Über das Menü unter dem Board wählst du eine von sechs Aufstellungen.
+• Economy verwendet veränderbare Beispielwerte. Kostenstufen-Chance, Pool
+  und Zielkopien für jeden Zielchampion selbst einstellen.
+• Im Overlay die Titelleiste ziehen und die Größe über den Rand ändern.
+  Unten die Deckkraft einstellen. „Mehr“ öffnet Erkennung und weitere Tools.
+• Beim Start prüft HexPilot GitHub auf neue stabile Versionen. Das Zahnrad
+  zeigt Hinweise und den Link zum Download. Installation von Hand durchführen.
 
-Schließt du das Fenster, läuft HexPilot im Hintergrund weiter. Zum Beenden
-das Symbol in der Menüleiste oder im Infobereich verwenden. Über das
-Zahnrad kannst du den Start bei der Anmeldung ein- oder ausschalten.
+Vor dem Spiel
+Wähle deine Comp und öffne „Konter prüfen“. Die Ansicht vergleicht mögliche
+Gegner aus den Vorlagen, erklärt Item-Risiken und zeigt, welche Items du bei
+einem Wechsel behalten könntest. Das ist eine Heuristik ohne Siegquoten.
+Es findet keine Überwachung der Lobby oder der Gegner statt.
 
-Strategien mitnehmen
-────────────────────
-In der bisherigen Browser-Version unter Zahnrad „Exportieren“ wählen.
-Die erzeugte JSON-Datei im Desktop-Client über Zahnrad → Importieren laden.
-Zum Wechsel zwischen Geräten ebenfalls Export/Import verwenden.
-Gespeicherte Strategien behalten ihre Aufstellung auch bei einer neuen Rangfolge.
+Automatische Erkennung
+Im Zahnrad oder unter Augments einmal „Automatisch scannen“ einschalten.
+Die Einstellung bleibt gespeichert. Unter macOS die Bildschirmaufnahme
+für HexPilot erlauben und bei Bedarf die App neu starten. Nutze das randlose
+Spielfenster. TFT und League können denselben Fenstertitel verwenden.
+Schalte den Scan aus, wenn du andere League-Modi spielst.
 
-Im Spiel
-────────
-TFT im randlosen Fenster starten und „Overlay starten“ wählen. Das Overlay
-bleibt im Vordergrund. Im exklusiven Vollbild kann es verdeckt werden.
-Für Augments eine einzelne Aufnahme des gewählten Fensters oder einen
-Screenshot verwenden. Auf dem Mac kann die Bildschirmaufnahme-Berechtigung
-in „Datenschutz & Sicherheit“ erforderlich sein. Falls die Vorschau schwarz
-bleibt, einen Screenshot mit gut lesbaren Augment-Namen laden.
-Die Erkennung arbeitet lokal. Sie kann Namen verwechseln, deshalb Treffer
-immer abgleichen. Es gibt keine automatischen Klicks oder Spielzüge.
+HexPilot prüft alle fünf Sekunden das eindeutig erkannte Spielfenster, auch
+bei geschlossenem Hauptfenster. Läuft noch eine Auswertung, wird der nächste
+Durchlauf ausgelassen. Wenn das Spiel schließt, wartet die App auf die nächste
+Partie. Bei abweichendem Fenstertitel, schwarzer Aufnahme oder fehlender
+Berechtigung kannst du einen Screenshot laden.
 
-Quellen
-https://www.metatft.com/pro-comps
-https://developer.riotgames.com/docs/tft
-https://developer.riotgames.com/docs/lol#data-dragon
+Unter Augments erscheinen mögliche Treffer. Das Overlay zeigt einen Hinweis.
+Ohne Overlay können bei neuen Augments Systemmeldungen erscheinen. Die App
+vergleicht sichtbare quadratische Porträts, Items und Augment-Symbole mit
+den mitgelieferten Vorlagen und liest deutsche und englische Augment-Namen.
+Sie erkennt keine frei stehenden 3D-Modelle. Zoom, Auflösung, Skins, verdeckte
+Symbole und fehlende Vorlagen können Treffer verhindern oder verfälschen.
+Prüfe die Namen im Spiel. Die App steuert das Spiel nicht.
 
-HexPilot ist ein unabhängiges Fanprojekt. Es wird nicht von Riot Games
-unterstützt oder gesponsert. Spielgrafiken und Marken gehören Riot Games.
+Bilder werden lokal im Arbeitsspeicher verarbeitet und verworfen. Die App
+speichert Strategien und Einstellungen lokal. Beim Abruf von Daten und
+Grafiken sehen die beteiligten Dienste Verbindungsdaten wie die IP-Adresse.
+Zum Stoppen den Scan ausschalten oder HexPilot über das App-Menü beenden.
+
+HexPilot ist ein unabhängiges Fanprojekt. Riot Games unterstützt oder
+sponsert es nicht. Quellen und Lizenzen findest du in den Einstellungen
+und in den Lizenzdateien im App-Paket.

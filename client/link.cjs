@@ -4,7 +4,6 @@ const http=require('node:http')
 const https=require('node:https')
 const net=require('node:net')
 const {createGunzip}=require('node:zlib')
-const fs=require('node:fs/promises')
 const {Scheduler}=require('./sync.cjs')
 const defaultServer=require('./server.json').url
 function privateIP(ip){
@@ -77,37 +76,17 @@ async function fromHost(raw,previous,options={}){
 class Link extends Scheduler{
  constructor(dir,notify){
   super(dir,notify)
-  this.url='';this.connecting=false
+  this.url=defaultServer?origin(defaultServer):''
   this.fetcher=old=>fromHost(this.url,old)
  }
  async init(){
   await super.init()
-  let configured=defaultServer
-  try{configured=JSON.parse(await fs.readFile(this.file('source.json'),'utf8')).url}
-  catch(e){if(e.code!=='ENOENT')this.error='Gespeicherte Serveradresse nicht lesbar.'}
-  try{if(configured)this.url=origin(configured)}catch{this.error='Bitte Serveradresse erneut eingeben.'}
   this.next=this.url?0:null
+  if(!this.url)this.error='Die App ist nicht vollständig eingerichtet.'
  }
  state(){
-  return {...super.state(),url:this.url,hostLast:this.data?.hostLast,hostNext:this.data?.hostNext,hostStale:this.data?.hostStale,busy:this.busy||this.connecting}
+  return {...super.state(),hostLast:this.data?.hostLast,hostNext:this.data?.hostNext,hostStale:this.data?.hostStale}
  }
- async tick(force=false){if(this.url&&!this.connecting)await super.tick(force)}
- async change(value){
-  if(this.busy||this.connecting)throw Error('Abruf läuft. Bitte kurz warten.')
-  const address=value===''?'':origin(value)
-  this.connecting=true
-  try{
-   const first=address?await fromHost(address,this.data):null
-   const dest=this.file('source.json')
-   await fs.writeFile(dest+'.tmp',JSON.stringify({url:address}),{mode:0o600})
-   await fs.rename(dest+'.tmp',dest)
-   this.url=address
-   if(!first){this.error='';this.next=null;return}
-   const saved=this.fetcher
-   this.fetcher=async()=>first
-   try{await super.tick(true)}finally{this.fetcher=saved}
-   if(this.error)throw Error(this.error)
-  }finally{this.connecting=false;this.onState(false)}
- }
+ async tick(force=false){if(this.url)await super.tick(force)}
 }
 module.exports={Link,fromHost,origin,privateIP,validate}

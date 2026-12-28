@@ -1,0 +1,138 @@
+.guideNav,.miniNav,.gradeTabs,.subNav,.phasesNav,.components{display:flex;align-items:stretch;gap:4px;padding:4px;border:1px solid var(--line);border-radius:11px;background:#10151f;overflow:auto}
+:is(.guideNav,.miniNav,.gradeTabs,.subNav,.phasesNav,.components) button{flex:1;padding:9px 6px;border-radius:7px;color:#aab7ca;font-size:12px}
+:is(.guideNav,.miniNav,.gradeTabs,.subNav,.phasesNav,.components) button:hover,.buyRow:hover,.timeline button:hover{background:#1e2839;color:white}
+:is(.guideNav,.miniNav,.gradeTabs,.subNav,.phasesNav,.components) button.current{background:#372c20;color:var(--gold);box-shadow:inset 0 0 0 1px #704d25}
+.guidePanel{min-width:0}
+.guideHead{margin-bottom:10px;justify-content:space-between}
+.guideHead h2{font-size:19px}
+.guideHead button{font-size:12px}
+.hint,.compact p.hint{margin:8px 0 16px;font-size:12px;color:#a8b6ca;line-height:1.55}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:32px;font-size:11px;line-height:1.2;padding:5px 8px;border-radius:6px;color:#b1c2dc;background:#253047;font-weight:700}
+.chip.gold,.shop0,.grade0{color:#ffcb77;background:#402f1d}
+.shop1,.grade2{color:#76e3bf;background:#183830}
+.shop2,.grade3{color:#93caff;background:#1a304a}
+.shop3,.grade1{color:#d8b6ff;background:#382856}
+.shop4,.grade4{color:#e6acb4;background:#41282f}
+.bfoot .formation,.compact .formation{width:auto;max-width:48%;font-size:12px;padding:0 6px;height:32px}
+.bfoot span{line-height:1.5;text-align:right}
+.phasesNav button{flex-direction:column;gap:3px}
+.phasesNav b{font-size:15px}
+.phasesNav small{font-size:11px}
+.focusStage,.early,.pivotCard,.unitKit,.versionBox{padding:18px;border:1px solid var(--line);background:#101620;border-radius:12px;margin:14px 0}
+.focusStage,.priority>div{background:linear-gradient(115deg,#222431,#191b24 65%,#30271f);border:1px solid #554534}
+.focusStage,.stageStats,.meter,.groupTitle,.buyRow,.unitKit h3,.early>div,.pivotTop,.carryOver,.itemToken,.ingredients,.alts>div,.recipes>div,.recipes>div>div,.rankList summary,.miniHead,.miniHead strong,.miniFlex,.miniSelect,.opacity,.partline,.partline>span{display:flex;align-items:center;gap:10px}
+.focusStage{justify-content:space-between;gap:18px}
+.focusStage h3{margin:9px 0 0;font-size:20px}
+.focusStage p{margin:6px 0 0}
+.stageStats>div,.ecostats>div{display:grid;gap:5px;padding:12px;font-size:12px;color:var(--low);border-radius:9px;background:#10151e;border:1px solid var(--line)}
+.stageStats b,.ecostats strong,.rate{font-weight:750;color:var(--gold);font-size:20px;white-space:nowrap}
+.timeline button{display:grid;grid-template-columns:58px 1fr 60px 60px;padding:13px 10px;width:100%;border-bottom:1px solid var(--line);text-align:left;white-space:normal;gap:8px}
+.timeline button.selected{background:#28251f;color:var(--gold);border-radius:8px}
+.timeline b{text-align:right}
+progress{height:6px;width:100%;accent-color:var(--gold);border:0}
+progress::-webkit-progress-bar{background:#2d3542;border-radius:5px}
+progress::-webkit-progress-value{background:var(--gold);border-radius:5px}
+.meter{color:var(--gold);font-size:12px}
+.meter>div,.unitText,.pivotTop>div:first-of-type,.miniSelect select,.opacity input{flex:1;min-width:0}
+.groupTitle{padding:18px 0 8px}
+.buyRow{justify-content:start;padding:9px 8px;width:100%;border-top:1px solid var(--line);text-align:left;white-space:normal}
+.buyRow.done .unitText{text-decoration:line-through;color:#92a3bb}
+.tick{border:1px solid #51617b;color:#0b1417;height:19px;width:19px;display:grid;place-items:center;border-radius:6px}
+.done .tick{background:#7ed9b7;border-color:#7ed9b7}
+.tile{width:37px;height:37px;object-fit:cover;border:2px solid #30394b;border-radius:7px;flex-shrink:0}
+.unitText small,.pivotTop small,.rankList small{display:block;margin-top:3px}
+.rating{color:#ffca66;letter-spacing:1px}
+.buyRow>b{min-width:32px;text-align:right}
+.priority,.recipes,.equipmentLine,.ecoInputs,.ecostats{display:grid;gap:10px}
+.priority{grid-template-columns:repeat(3,1fr)}
+.priority>div{display:grid;align-content:start;gap:9px;padding:14px;border-radius:10px}
+.priority b,.plus{color:var(--gold)}
+.partline,.carryOver,.ingredients,.components{flex-wrap:wrap}
+.partline{margin:14px 0}
+.partline>span,.itemToken{font-weight:600;line-height:1.4;font-size:12px;gap:6px}
+.partline>span{color:#b4c1d9}
+.itemToken .tile,.carryOver .tile{height:32px;width:32px;border-width:1px}
+.partline .tile,.ingredients .tile,.alts .tile,.recipes>div>div .tile{height:25px;width:25px}
+.early>div,.recipes>div{justify-content:space-between;margin-top:8px}
+.unitKit h3{margin-bottom:10px}
+.unitKit h3 .chip{margin-left:auto}
+.equipmentLine{grid-template-columns:1.15fr 1fr;border-top:1px solid var(--line);padding:12px 0;align-items:center}
+.equipmentLine:last-child{padding-bottom:0}
+.ingredients{margin-top:7px;gap:5px}
+.ingredients .itemToken{font-size:11px;color:var(--low)}
+.alts>div+div{margin-top:5px}
+.recipes{grid-template-columns:repeat(auto-fit,minmax(265px,1fr))}
+.recipes>div{margin:0;padding:9px;background:#0f141f;border-radius:9px}
+.components button{padding:5px}
+.carryOver{margin-top:10px;gap:5px}
+.pivotCard .hint{margin-bottom:0}
+.pivotTop .rate{text-align:right;margin-right:8px}
+.pivotTop .rate small{font-size:10px}
+.rankList summary,.eco summary,.versionBox summary{cursor:pointer}
+.rankList summary{padding:10px 0;border-bottom:1px solid var(--line)}
+.rankList summary:after{content:'+';margin-left:auto;color:var(--gold)}
+.rankList details[open] summary:after{content:'−'}
+.rankList p{margin:10px 0}
+.eco label{display:grid;gap:6px;color:#afbdd3;font-size:12px;align-content:space-between}
+.eco input,.eco select{border:1px solid #344057;border-radius:7px;background:#0d121b;color:#f6f7fa;padding:9px;width:100%;min-width:0;height:37px;font-size:13px}
+.ecoInputs,.ecostats{grid-template-columns:repeat(auto-fit,minmax(136px,1fr));margin:15px 0}
+.ecostats small{font-size:11px}
+.rollBar{display:grid;grid-template-columns:1fr auto;gap:5px;margin:14px 0;font-size:13px}
+.rollBar progress{grid-column:span 2}
+.rollBar strong{color:var(--gold)}
+.eco table{margin:12px 0;width:100%;border-collapse:collapse;font-size:12px;text-align:right}
+.eco td,.eco th{padding:9px;border-bottom:1px solid var(--line)}
+.eco th{color:#b8c5dd}
+.versionBox p{overflow-wrap:anywhere;white-space:pre-wrap}
+.versionBox button{margin:6px 5px 0 0}
+#versionAlert:not(:empty){text-align:center;padding:8px;background:#302618}
+@media(max-width:1110px){.guideNav button{padding:8px 3px;font-size:11px}}
+body.compact{height:100vh;display:flex;flex-direction:column;overflow:hidden;padding:0 12px;font-size:13px}
+.compact>*{flex-shrink:0}
+.miniHead{justify-content:space-between;-webkit-app-region:drag;height:43px}
+.miniHead strong{gap:7px;font-size:16px}
+.miniHead strong svg{color:var(--gold);width:23px}
+.miniHead button{-webkit-app-region:no-drag;width:25px;height:25px}
+.miniHead small{margin-left:auto;font-size:11px}
+.compact select{margin:0;height:33px;font-size:12px}
+.miniNav{margin:9px 0 3px}
+.miniNav button,.subNav button{padding:7px 3px;font-size:11px}
+.subNav{margin-bottom:12px}
+.compact .miniBody{min-height:0;flex:1;overflow-y:auto;padding:8px 3px}
+.miniFlex{justify-content:space-between;margin-bottom:9px}
+.compact .formation{max-width:85%;flex:1}
+.miniFoot{color:var(--low);line-height:1.4;font-size:11px;margin-top:7px}
+.miniGoal{background:#2b231c;border:1px solid #55432e;color:#ffd082;font-size:12px;width:100%;padding:10px;white-space:normal;border-radius:8px;margin-top:12px}
+.opacity{border-top:1px solid var(--line);height:40px;color:var(--low);font-size:11px}
+.opacity input{accent-color:var(--gold);height:17px;padding:0;cursor:pointer}
+.opacity output{width:36px;text-align:right}
+.compact .guideHead h2{font-size:16px}
+.compact .priority{gap:6px}
+.compact .priority>div{padding:8px}
+.compact .priority .itemToken{display:grid}
+.compact .priority small,.compact .itemToken,.compact .groupTitle small,.compact .unitText small,.compact .pivotTop small{font-size:10.5px}
+.compact .unitKit,.compact .pivotCard,.compact .early,.compact .focusStage{padding:11px}
+.compact .focusStage{display:grid;gap:10px}
+.compact .stageStats>div{display:flex;align-items:center;gap:7px;padding:7px}
+.compact .timeline button{grid-template-columns:33px 1fr 36px 36px;padding:11px 3px;font-size:11px;gap:5px}
+.compact .timeline small{font-size:10px}
+.compact .phasesNav button{padding:7px 3px}
+.compact .phasesNav{gap:1px}
+.compact .pivotTop,.compact .buyRow{gap:6px;padding-inline:0;font-size:12px}
+.compact .pivotTop .secondary{font-size:11px;padding:0 7px}
+.compact .rate{font-size:15px;margin-right:0}
+.compact .ecoInputs,.compact .ecostats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.compact .ecostats strong{font-size:15px}
+.compact .tile{width:29px;height:29px}
+.compact .alts .tile{width:23px;height:23px}
+.compact .rankList .augimg{width:32px;height:32px}
+.compact .rankList{font-size:12px}
+
+.compact .miniSelect select{padding:0 10px;line-height:normal}
+.miniNav button{gap:4px}
+.opening{padding:12px 0 17px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.opening p,.compact .opening p{margin:5px 0;line-height:1.55;font-size:12px}
+.opening button{margin-left:auto}
+.eco input:invalid{border-color:#f49889}
+@media(max-width:390px){.miniNav button svg{display:none}.subNav button{font-size:10px}}
+

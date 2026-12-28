@@ -82,3 +82,98 @@ test('HTTPS berücksichtigt den konfigurierten Proxy und prüft das Zertifikat',
  assert.equal(options.minVersion,'TLSv1.2')
  assert.equal(options.path,'/v1/meta')
 })
+test('Nur ein eindeutig erkennbares Spielfenster zulassen',()=>{
+ const {target}=require('./client/game.cjs')
+ const game={name:'League of Legends (TM) Client',id:'window:91:0'}
+ const browser={name:'Teamfight Tactics - Chrome',id:'window:52:0'}
+ assert.equal(target([game,browser]),game)
+ assert.equal(target([browser]),null)
+ assert.equal(target([{...game,id:'screen:0:0'}]),null)
+ assert.equal(target([game,{name:'Teamfight Tactics',id:'window:55:0'}]),null)
+ assert.equal(target([{...game,name:'League of Legends'}]),null)
+})
+test('Konter beruhen auf den zwei ausgewählten Vorlagen',()=>{
+ const {matchup}=require('./client/planning.js')
+ const [a,b]=example().data.comps
+ b.units.forEach(u=>u.id='opponent'+u.id)
+ assert.equal(matchup(a,b).score,0)
+ a.units[0].items.push({id:'DA_HandOfJustice'})
+ b.units[1].items.push({id:'DA_Morellonomicon'})
+ assert.equal(matchup(a,b).risks[0].tag,'Heilungsreduktion')
+ assert.equal(matchup(b,a).score,0)
+})
+test('Keine URL-Eingabe und keine veraltete Serverauswahl aus dem Profil', async t=>{
+ const {Link}=require('./client/link.cjs')
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'hexpilot-config-'))
+ t.after(()=>fs.rm(dir,{recursive:true,force:true}))
+ await fs.writeFile(path.join(dir,'source.json'),JSON.stringify({url:'https://old.example.org'}))
+ const client=new Link(dir,()=>{})
+ await client.init()
+ assert.equal(client.url,require('./client/server.json').url)
+ assert.equal(client.state().url,undefined)
+ assert.doesNotMatch(await fs.readFile('client/ui.js','utf8'), /hosturl|Meta-Server|configureServer/)
+})
+
+const coach=require('./client/coach')
+const {inspect}=require('./client/updates.cjs')
+test('Phasen unterscheiden Levelziele von Fast 8, Fast 9 und Reroll',()=>{
+ const x=example().data.comps[0]
+ for(const style of ['Fast 8','Fast 9','Reroll 5','Reroll 6','Reroll 7']){
+  const rows=coach.road({...x,style})
+  assert.equal(rows.length,6)
+  assert.equal(rows[style.startsWith('Fast')?5:3][1],Number(style.at(-1)))
+ }
+})
+test('Einkaufsziele und Rangfolge hängen von der Comp ab',()=>{
+ const {comps}=example().data
+ const x=comps[0];x.units[0].stars=3
+ const list=coach.shop(x,comps,{})
+ assert.equal(list[0].stars,3)
+ assert.equal(list[0].group,'Kern')
+ const aug={name:'Test',en:'Trade Sector'}
+ assert.equal(coach.rank(aug,x,{})[0],'B')
+ assert.equal(coach.rank(aug,{...x,style:'Reroll 6'},{} )[0],'S')
+})
+test('Pivot zählt doppelte Items nur bis zur verfügbaren Stückzahl',()=>{
+ const [x,y]=example().data.comps
+ x.units[0].items=[{id:'a'},{id:'a'},{id:'b'}]
+ y.units[0].items=[{id:'a'},{id:'c'}]
+ assert.deepEqual(coach.shared(x,y).kept,['a'])
+ assert.equal(coach.shared(x,y).rate,1/3)
+ assert.equal(coach.components(x,{a:{parts:['c','c']}})[0].n,4)
+})
+test('Sechs Varianten bleiben innerhalb des Boards, Spiegeln ist umkehrbar',()=>{
+ const units=Array.from({length:18},(_,p)=>({p,items:[]}))
+ for(let m=0;m<6;m++){
+  const out=coach.arrange(units,m)
+  assert.equal(new Set(out).size,18)
+  assert(out.every(p=>Number.isInteger(p)&&p>=0&&p<28))
+ }
+ assert.deepEqual(coach.arrange(coach.arrange(units,5).map(p=>({p})),5),units.map(u=>u.p))
+})
+test('Zinsgrenze, Runden, EP und Wahrscheinlichkeiten',()=>{
+ const w={gold:50,reserve:50,chance:20,left:1,total:10,income:5,rounds:2,xp:9}
+ const r=coach.odds(w)
+ assert.equal(r.cash,50);assert.equal(r.slow.rolls,10);assert.equal(r.fast.rolls,25)
+ assert.equal(r.xpCost,12);assert.equal(r.passive,5)
+ assert(Math.abs(r.fast.p-(1-.98**125))<1e-10)
+ assert.equal(coach.odds({...w,left:0}).slow.p,0)
+ assert.equal(coach.odds({...w,chance:100,left:10}).single,1)
+})
+test('Versionsprüfung lehnt Downgrade, Vorabversion und fremde Downloads ab',()=>{
+ const r={tag_name:'v1.5.0',assets:[]}
+ for(const [os,cpu,suffix]of [['win32','x64','Windows-x64.msi'],['darwin','x64','Mac-Intel.zip'],['darwin','arm64','Mac-Apple-Silicon.zip']]){
+  const name='HexPilot-1.5.0-'+suffix
+  const url='https://github.com/paperboi763/HexPilot/releases/download/v1.5.0/'+name
+  r.assets=[{name,browser_download_url:url}]
+  assert.equal(inspect(r,'1.4.0',os,cpu).url,url)
+  r.assets[0].browser_download_url='https://example.com/'+name
+  assert.equal(inspect(r,'1.4.0',os,cpu).direct,false)
+ }
+ assert(inspect(r,'1.5.0').current)
+ assert(inspect(r,'1.10.0').current)
+ assert(inspect({...r,draft:true}).error)
+ assert(inspect({...r,prerelease:true}).error)
+ assert(inspect({...r,tag_name:'../bad'}).error)
+})
+

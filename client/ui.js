@@ -2,58 +2,30 @@ const bundled={}
 let lastTag=null,meta={},activeSet=0,remote={},pending
 function fmt(time){return time?new Date(time).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'–'}
 function stamp(){
- let label=set!==activeSet?'Set '+set+' · Archiv':meta.busy?'Prüfe Meta …':meta.error?'Update fehlgeschlagen':!meta.url?'Offline':meta.hostStale?'Stand veraltet':'Patch '+meta.patch
- return button('sources','<i></i>'+esc(label),'patch '+(meta.error||meta.hostStale?'failed':!meta.url?'waiting':''),'Aktualisierung und Einstellungen')
-}
-let serverDraft=null,serverError='',changing=false
-function connection(){
- const locked=changing||meta.busy?'disabled':''
- return `<div class="hostconfig"><label for="hosturl">Meta-Server</label>
- <input id="hosturl" spellcheck="false" autocomplete="off" placeholder="https://dein-server.ts.net:8443" value="${esc(serverDraft??meta.url??'')}" ${changing?'disabled':''}>
- <div class="actions"><button class="primary" data-do="connect" ${locked}>${ic('database',15)}${changing||meta.busy?'Verbindung wird geprüft …':'Verbinden'}</button>${meta.url?'<button class="secondary" data-do="unlink" '+locked+'>Trennen</button>':''}</div>
- ${serverError?'<p role="alert" class="warn">'+esc(serverError)+'</p>':''}</div>`
+ let label=set!==activeSet?'Set '+set+' · Archiv':meta.busy?'Prüfe Meta …':meta.error?'Update fehlgeschlagen':meta.hostStale?'Stand veraltet':'Patch '+meta.patch
+ return button('sources','<i></i>'+esc(label),'patch '+(meta.error||meta.hostStale?'failed':''),'Aktualisierung und Einstellungen')
 }
 function welcome(){
- $('#top').innerHTML=`<div class="topin"><div class="brand">${logo}<b>Hex<span>Pilot</span></b></div><small>Desktop · 1.2.1</small></div>`
+ $('#top').innerHTML=`<div class="topin"><div class="brand">${logo}<b>Hex<span>Pilot</span></b></div><small>Desktop · 1.4</small></div>`
  $('#main').className='welcome'
  $('#main').innerHTML=`<section class="panel"><div class="emblem">${logo}</div>
- <h1>Mit HexPilot verbinden</h1><p>Gib die HTTPS-Adresse aus deinem Community-Download ein. Der Client lädt die aktuellen Team-Comps und Augments und speichert sie lokal.</p>
- <div id="sync">${settingsPanel()}</div><small>${ic('lock-keyhole',15)} Screenshots und Strategien bleiben auf deinem Gerät.</small></section>`
+ <h1>HexPilot startet</h1><div id="sync">${settingsPanel()}</div>
+ <small>${ic('lock-keyhole',15)} Strategien und Bilder bleiben auf deinem Gerät.</small></section>`
 }
 function settingsPanel(){
- const server=!!meta.url
- if(!c())return (meta.error?'<p class="warn">'+esc(meta.error)+'</p>':'')+connection()
- return `<div class="syncbox"><div class="section"><h3>${meta.busy?'Aktualisierung läuft …':server&&!meta.error?'Server verbunden':'Offline gespeicherte Meta'}</h3><span>${esc(meta.patch)}</span></div>
- <p>Letzter Abgleich <b>${fmt(meta.last)}</b><br>Nächster Versuch <b>${fmt(meta.next)}</b><br>Quellabruf am Server <b>${fmt(meta.hostLast)}</b><br>Nächster Quellabruf <b>${fmt(meta.hostNext)}</b><br>MetaTFT-Stand <b>${fmt(meta.sourceTime)}</b></p>
- ${meta.error?'<p class="warn">'+esc(meta.error)+' Letzter gültiger Stand wird verwendet.</p>':''}
- ${server&&meta.hostStale?'<p class="warn">Der Server liefert seinen letzten gespeicherten Stand.</p>':''}
- ${server?'<button class="secondary" data-do="sync" '+(meta.busy?'disabled':'')+'>'+ic('refresh-cw',16)+'Jetzt abgleichen</button>':''}
- ${connection()}
+ const retry=button('sync','Erneut versuchen','secondary')
+ if(!c())return meta.error&&!meta.busy?`<p class="warn">Die Meta-Daten sind gerade nicht erreichbar. Für den ersten Start brauchst du Internet.</p>${retry}`:'<p>Aktuelle Comps und Augments werden geladen …</p>'
+ return `<div class="syncbox"><div class="section"><h3>Meta · ${esc(meta.patch)}</h3><span>${meta.busy?'Aktualisiere …':meta.error||meta.hostStale?'Gespeicherter Stand':'Aktuell'}</span></div>
+ <p>Letzter Abgleich <b>${fmt(meta.last)}</b></p>
+ ${meta.error||meta.hostStale?'<p class="warn">Der letzte verfügbare Stand wird verwendet.</p>':''}
+ <button class="secondary" data-do="sync" ${meta.busy?'disabled':''}>${ic('refresh-cw',16)}Jetzt abgleichen</button>
  <label class="launch"><input id="login" type="checkbox" ${meta.login?'checked':''}> Beim Anmelden starten</label>
- <p>HexPilot bleibt beim Schließen im Hintergrund aktiv und prüft den verbundenen Server alle 15 Minuten. Über das App-Menü kannst du den Client beenden.</p></div>`
+ ${autoControl()}<div id="updates">${versionPanel()}</div>
+ <p>Beim Schließen bleibt HexPilot aktiv. Über das App-Menü kannst du die App beenden.</p></div>`
 }
-async function configureServer(local){
- if(changing)return
- serverDraft=local?'':$('#hosturl').value.trim()
- if(!serverDraft&&!local){serverError='Bitte die Serveradresse eingeben.';redrawStatus();return}
- serverError='';changing=true;redrawStatus()
- try{
-  const result=await client.configure(serverDraft)
-  if(result.ok){serverDraft=null;serverError='';if(!local)toast('Meta-Server verbunden')}
-  else serverError=result.error
- }catch{serverError='Verbindung fehlgeschlagen.'}
- finally{changing=false;redrawStatus()}
-}
-document.addEventListener('input',e=>{if(e.target.id==='hosturl')serverDraft=e.target.value})
-document.addEventListener('keydown',e=>{if(e.target.id==='hosturl'&&e.key==='Enter'){e.preventDefault();configureServer(false)}})
 function redrawStatus(){
- let box=$('#sync')
- if(box){
-  const wasFocused=document.activeElement?.id==='hosturl'
-  const caret=wasFocused?document.activeElement.selectionStart:0
-  box.innerHTML=settingsPanel()
-  if(wasFocused&&!changing){$('#hosturl').focus();$('#hosturl').setSelectionRange(caret,caret)}
- }
+ const box=$('#sync')
+ if(box)box.innerHTML=settingsPanel()
  if($('.patch'))$('.patch').outerHTML=stamp()
 }
 function ingest(d){
@@ -78,7 +50,7 @@ function ingest(d){
     if(oldSet===set&&customized&&old.source===c().source&&before.length===current.length&&new Set(before).size===before.length&&current.every(id=>before.includes(id)))pos=current.map(id=>pos[before.indexOf(id)])
     else reset()
    }
-   matches=[];status=''
+   resetDetection()
  }
  store()
  const focusId=document.activeElement?.id
@@ -89,13 +61,13 @@ function state(s){
  let {data:d,...info}=s;meta=info
  if(d){
   const tag=d.hostOrigin+'|'+d.hostETag
-  if(busy||$('#edit'))pending=d
+  if(busy||autoWorking||$('#edit'))pending=d
   else if(!c()||tag!==lastTag||!d.hostETag){lastTag=tag;pending=null;ingest(d)}
  }
  redrawStatus()
 }
 function settle(){
- if(!busy&&!$('#modal').open&&pending){let d=pending;pending=null;lastTag=d.hostOrigin+'|'+d.hostETag;ingest(d)}
+ if(!busy&&!autoWorking&&!$('#modal').open&&pending){let d=pending;pending=null;lastTag=d.hostOrigin+'|'+d.hostETag;ingest(d)}
 }
 function safeCopy(raw){
  if(!raw||!Array.isArray(raw.units)||raw.units.length<1||raw.units.length>28||!['S','A','B','C','D'].includes(raw.tier)||!/^([a-f0-9-]{36})$/i.test(raw.source))throw Error()
@@ -129,7 +101,8 @@ async function launch(){
  client.closed(()=>{pip=null;if(c())head()})
  client.toggle(openOverlay)
  client.onState(state)
- $('#modal').addEventListener('close',()=>{if(!$('#modal').open){$('#modal').innerHTML='';serverDraft=null;serverError='';settle()}})
+ $('#modal').addEventListener('close',()=>{if(!$('#modal').open){$('#modal').innerHTML='';settle()}})
  state(await client.initial())
+ checkVersion();startLoop()
 }
 launch()
