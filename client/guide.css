@@ -136,3 +136,62 @@ body.compact{height:100vh;display:flex;flex-direction:column;overflow:hidden;pad
 .eco input:invalid{border-color:#f49889}
 @media(max-width:390px){.miniNav button svg{display:none}.subNav button{font-size:10px}}
 
+
+/* Selected game window and non-activating overlay */
+.compact button,.compact summary{cursor:pointer}
+.compact .miniHead{height:39px}
+.compact .miniHead strong svg{height:26px}
+.compact .miniHead strong{font-size:15px}
+.compact .miniHead small{font-size:10px}
+.compact .miniNav{gap:2px;margin:9px 0 4px;overflow:visible}
+.compact .miniNav button{flex-direction:column;gap:4px;padding:7px 1px;font-size:10.5px}
+.compact .miniNav button svg{display:block}
+.compact .miniNav .current{color:#ffd184}
+.sourceBar,.scanTop,.linked,.sourceRow,.readAug summary,.altPick,.choiceFace{display:flex;align-items:center;gap:8px}
+.sourceBar,.scanTop,.choiceFace{justify-content:space-between}
+.sourceBar{padding:5px 2px 8px;border-bottom:1px solid var(--line);min-height:33px}
+.sourceBar .sub,.sourceBar .linked{font-size:11px;height:20px;gap:5px}
+.linked{color:#b6c6d9;min-width:0}
+.linked span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:235px}
+.linked svg{flex-shrink:0}
+.linked:hover{color:var(--gold)}
+.pickerRows{max-height:42vh;overflow:auto;margin:12px 0}
+.pickerRows summary,.matchup summary{font-weight:600;cursor:pointer;font-size:12px;padding:11px 2px;color:#b1c2d6}
+.sourceRow,.altPick{justify-content:start;padding:12px;border:1px solid #354057;border-radius:9px;width:100%;margin-bottom:7px;background:#151e2c;font-size:13px;text-align:left;white-space:normal}
+.sourceRow svg{flex-shrink:0;color:var(--gold)}
+.sourceRow span:first-of-type,.altPick span{flex:1;overflow-wrap:anywhere}
+.sourceRow:hover,.altPick:hover,.choiceFace:hover,.rivals button:hover{border-color:var(--gold);background:#292420}
+.altPick small{font-size:11px;display:block;margin-top:3px}
+.compact select[hidden],.choiceList[hidden]{display:none}
+.choiceBox{position:relative;flex:1;min-width:0}
+.choiceFace{border:1px solid #354057;border-radius:8px;background:#101620;color:#f1f5fe;width:100%;font-size:12px;padding:8px 10px;text-align:left;white-space:normal}
+.choiceList{position:absolute;top:calc(100% + 3px);background:#101622;border:1px solid #485368;border-radius:9px;overflow:auto;max-height:38vh;width:100%;z-index:90;box-shadow:0 12px 22px #0008;padding:4px}
+.choiceList.upward{top:auto;bottom:calc(100% + 3px)}
+.choiceList button{width:100%;padding:10px;border-radius:5px;font-size:12px;text-align:left;white-space:normal;justify-content:flex-start}
+.choiceList button:hover,.choiceList .current{background:#33291e;color:#ffd082}
+.compact .scanTop{margin:4px 0 12px}
+.scanTop .secondary{font-size:11px;gap:5px;padding:0 9px;height:32px}
+.scanTop .scanState{line-height:1.45;margin:0;font-size:11px}
+.compact .status{font-size:12px;margin:6px 0;min-height:0}
+.readAug{padding:10px;margin-bottom:8px;background:#151d29;border:1px solid #303d50;border-radius:10px}
+.readAug summary{gap:11px;cursor:pointer}
+.readAug .augimg{width:43px;height:43px;object-fit:contain;flex-shrink:0}
+.readAug summary>span:first-of-type{flex:1;font-size:13px}
+.readAug small{display:block;font-size:11px;line-height:1.4;margin-top:4px}
+.readAug p,.compact .readAug p{font-size:12px;margin:10px 0 0;line-height:1.55}
+.opponent h3{margin:13px 0 8px}
+.rivals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:13px}
+.rivals button{padding:9px 4px;flex-direction:column;gap:6px;white-space:normal;justify-content:start;line-height:1.4;font-size:11px;background:#141b28;border:1px solid #313d52;border-radius:8px}
+.rivals button.on{color:var(--gold);background:#30261c;border-color:#956a30}
+.opponent label{font-size:11px;color:var(--low)}
+.opponent .choiceBox{margin:7px 0 12px}
+.matchup>div{background:#171d29;border-left:3px solid #db9855;border-radius:6px;margin:8px 0;padding:12px;font-size:12px;line-height:1.45}
+.matchup>div b{color:#ffcb77}
+.matchup>div p,.compact .matchup>div p{margin:6px 0;line-height:1.5}
+.matchup details{border-bottom:1px solid var(--line)}
+.compact .matchup details p{margin:0 0 10px;font-size:12px}
+.compact .symbols{grid-template-columns:repeat(2,minmax(0,1fr))}
+.compact .miniBody{padding-bottom:18px}
+.compact .scanBadge{margin:5px 0;padding:6px;max-height:62px;overflow:auto;font-size:11px}
+@media(max-width:395px){.compact .miniNav button{font-size:9.5px}.compact .miniHead small{display:none}.compact .miniHead strong{margin-right:auto}.compact .miniNav button svg{height:14px}.compact .miniNav{padding:2px}.compact .linked span{max-width:145px}}
+

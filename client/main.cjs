@@ -5,11 +5,11 @@ const {Link}=require('./link.cjs')
 if(process.env.HTTPS_PROXY||process.env.https_proxy)require('node:http').setGlobalProxyFromEnv?.()
 const tls=require('node:tls')
 if(tls.setDefaultCACertificates)tls.setDefaultCACertificates([...tls.getCACertificates('default'),...tls.getCACertificates('system')])
-const {target}=require('./game.cjs')
+const {target,choices}=require('./game.cjs')
 const mac=process.platform==='darwin'
 app.setName('HexPilot')
 if(process.platform==='win32')app.setAppUserModelId('de.hexpilot.desktop')
-let win,overlay,tray,sync,quitting=false,refreshTimer,loaded=false
+let attached=null,win,overlay,tray,sync,quitting=false,refreshTimer,loaded=false
 const loginOptions=()=>mac?{}:{path:process.execPath,args:['--background']}
 function login(){return app.isPackaged&&['darwin','win32'].includes(process.platform)&&app.getLoginItemSettings(loginOptions()).openAtLogin}
 function focus(){
@@ -17,9 +17,15 @@ function focus(){
  if(win.isMinimized())win.restore()
  win.show();win.focus()
 }
+function raiseOverlay(){
+ if(!overlay||overlay.isDestroyed())return
+ overlay.setAlwaysOnTop(true,'screen-saver')
+ overlay.showInactive()
+ overlay.moveTop()
+}
 function toggleOverlay(){
- if(overlay&&!overlay.isDestroyed()){if(overlay.isVisible())overlay.hide();else overlay.show();return}
- if(loaded)win.webContents.send('toggle')
+ if(overlay&&!overlay.isDestroyed()){if(overlay.isVisible())overlay.hide();else raiseOverlay();return}
+ if(loaded){focus();win.webContents.send('toggle')}
 }
 function trayMenu(){
  let st=sync.state()
@@ -71,16 +77,20 @@ async function start(){
  session.defaultSession.setPermissionCheckHandler(()=>false)
  win.webContents.setWindowOpenHandler(({url,frameName})=>{
   if(url==='about:blank'&&frameName==='hexpilot-mini'&&!overlay){
-   return {action:'allow',overrideBrowserWindowOptions:{width:440,height:710,minWidth:355,minHeight:400,title:'HexPilot · Overlay',backgroundColor:'#0b0e15',alwaysOnTop:true,autoHideMenuBar:true,skipTaskbar:true,resizable:true,fullscreenable:false,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}}}
+   return {action:'allow',overrideBrowserWindowOptions:{width:450,height:750,minWidth:355,minHeight:430,show:false,frame:false,focusable:false,minimizable:false,maximizable:false,...(mac?{type:"panel"}:{}),title:'HexPilot · Overlay',backgroundColor:'#0b0e15',alwaysOnTop:true,autoHideMenuBar:true,skipTaskbar:true,resizable:true,fullscreenable:false,webPreferences:{backgroundThrottling:false,contextIsolation:true,nodeIntegration:false,sandbox:true}}}
   }
   openLink(url);return {action:'deny'}
  })
  win.webContents.on('did-create-window',w=>{
   overlay=w;restrict(w);w.setMenuBarVisibility(false)
   w.webContents.setWindowOpenHandler(()=>({action:'deny'}))
-  w.setAlwaysOnTop(true,'floating')
+  const area=require('electron').screen.getDisplayMatching(win.getBounds()).workArea
+  const width=Math.min(450,area.width-22),height=Math.min(750,area.height-24)
+  w.setBounds({width,height,x:area.x+area.width-width-12,y:area.y+12})
+  w.setFocusable(false);w.setAlwaysOnTop(true,'screen-saver')
   if(mac)w.setVisibleOnAllWorkspaces(true,{visibleOnFullScreen:true,skipTransformProcessType:true})
-  w.on('closed',()=>{overlay=null;if(loaded&&!win.isDestroyed())win.webContents.send('overlayClosed')})
+  w.once('ready-to-show',()=>{if(overlay===w&&!w.isVisible())raiseOverlay()})
+  w.on('closed',()=>{overlay=null;attached=null;if(loaded&&!win.isDestroyed())win.webContents.send('overlayClosed')})
  })
  win.on('close',e=>{if(!quitting&&tray){e.preventDefault();win.hide()}})
  win.webContents.on('did-finish-load',()=>{loaded=true})
@@ -107,7 +117,13 @@ async function start(){
  handle('refresh',async()=>{await sync.tick(true);return snapshot(false)})
  handle('login',on=>setLogin(on===true))
  handle('show',focus)
- handle('overlayFocus',()=>overlay?.show())
+ handle('overlayFocus',raiseOverlay)
+ handle('typing',on=>{
+  if(!overlay||overlay.isDestroyed())return
+  overlay.setFocusable(on===true)
+  if(on===true)overlay.focus()
+  else raiseOverlay()
+ })
  let notified=-Infinity
  handle('notice',async message=>{
   if(!Notification.isSupported()||win.isFocused()||typeof message!=='string'||!message||performance.now()-notified<30000)return
@@ -117,25 +133,52 @@ async function start(){
  let locked=false,capturing=false,lastFrame=-Infinity
  powerMonitor.on('lock-screen',()=>{locked=true})
  powerMonitor.on('unlock-screen',()=>{locked=false})
- handle('gameFrame',async()=>{
-  if(locked||capturing||performance.now()-lastFrame<4000)return {state:'paused'}
+ const sources=(width=0,height=0)=>desktopCapturer.getSources({types:['window'],thumbnailSize:{width,height}})
+ const denied=()=>mac&&require('electron').systemPreferences.getMediaAccessStatus('screen')==='denied'
+ async function windows(){
+  if(locked||denied())throw Error('Keine Aufnahmeberechtigung')
+  const list=await sources()
+  return choices(list,BrowserWindow.getAllWindows().map(w=>w.getMediaSourceId()))
+ }
+ handle('windows',windows)
+ handle('attach',async(id,name)=>{
+  if(id===null){attached=null;return true}
+  if(typeof id!=='string'||typeof name!=='string')return false
+  const w=target(await windows(),{id,name})
+  if(!w)return false
+  attached={id:w.id,name:w.name};lastFrame=-Infinity
+  return true
+ })
+ handle('gameFrame',async(manual,pinnedId)=>{
+  const pin=attached
+  if((pin?.id||null)!==(pinnedId||null)||pin?.lost)return {state:'lost'}
+  if(locked||capturing)return {state:'paused'}
+  if(performance.now()-lastFrame<(manual===true?350:3500))return {state:'cooldown'}
   lastFrame=performance.now()
   capturing=true
   try{
-   if(mac&&require('electron').systemPreferences.getMediaAccessStatus('screen')==='denied')return {state:'denied'}
-   const list=await desktopCapturer.getSources({types:['window'],thumbnailSize:{width:0,height:0}})
-   const game=target(list)
-   if(!game)return {state:'waiting'}
-   const frames=await desktopCapturer.getSources({types:['window'],thumbnailSize:{width:1920,height:1200}})
-   const view=target(frames)
-   if(locked||!view||view.id!==game.id||view.thumbnail.isEmpty())return {state:'hidden'}
+   if(denied())return {state:'denied'}
+   const list=await sources()
+   const game=target(list,pin)
+   if(!game){
+    if(pin){pin.lost=true;return {state:'lost'}}
+    return {state:'waiting'}
+   }
+   if(locked||pin!==attached)return {state:'paused'}
+   const frames=await sources(1920,1200)
+   const view=target(frames,pin)
+   if(locked||pin!==attached||!view||view.id!==game.id||view.thumbnail.isEmpty())return {state:'hidden'}
+   const size=view.thumbnail.getSize()
+   if(size.width<240||size.height<135)return {state:'hidden'}
+   const pix=view.thumbnail.resize({width:48,height:28}).toBitmap()
+   if(!pix.some((v,i)=>i%4!==3&&v>24))return {state:'black'}
+   if(pin&&overlay?.isVisible()){
+    if(!overlay.isAlwaysOnTop())overlay.setAlwaysOnTop(true,'screen-saver')
+    if(!overlay.isFocusable())overlay.moveTop()
+   }
    return {state:'ok',image:view.thumbnail.toPNG()}
-  }catch{return {state:'denied'}}
+  }catch{return {state:denied()?'denied':'failed'}}
   finally{capturing=false}
- })
- handle('windows',async()=>{
-  const windows=await desktopCapturer.getSources({types:['window'],thumbnailSize:{width:0,height:0}})
-  return windows.filter(x=>x.name&&!x.name.startsWith('HexPilot')).map(x=>({id:x.id,name:x.name})).slice(0,100)
  })
  handle('photo',async id=>{
   if(typeof id!=='string'||!id.startsWith('window:'))return null

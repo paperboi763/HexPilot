@@ -177,3 +177,45 @@ test('Versionsprüfung lehnt Downgrade, Vorabversion und fremde Downloads ab',()
  assert(inspect({...r,tag_name:'../bad'}).error)
 })
 
+
+test('Manuelle Fensterbindung bleibt auch bei zwei identischen Titeln eindeutig',()=>{
+ const {target}=require('./client/game.cjs')
+ const selection={id:'window:321:0',name:'TFT - Partie'}
+ const game={id:'window:90:0',name:'Teamfight Tactics'}
+ const duplicate={...selection,id:'window:88:0'}
+ const list=[game,duplicate,selection]
+ assert.equal(target(list,selection),selection)
+ assert.equal(target([duplicate,game],selection),null)
+ assert.equal(target([{...selection,name:'Anderes Fenster'}],selection),null)
+ assert.equal(target(list,{...selection,lost:true}),null)
+})
+test('Fensterwahl sortiert Spiele zuerst und schließt Desktop und HexPilot aus',()=>{
+ const {choices}=require('./client/game.cjs')
+ const list=[['window:1:0','Dashboard'],['window:2:0','TFT - Arena'],['window:3:0','HexPilot Overlay'],['screen:0:0','Desktop'],['window:4:0','League of Legends (TM) Client'],['window:5:0','Eigenes Fenster']]
+ assert.deepEqual(choices(list.map(([id,name])=>({id,name})),['window:5:0']).map(w=>w.id),['window:4:0','window:2:0','window:1:0'])
+})
+test('Statische Augment-Begründungen berücksichtigen Spielstil und Kosten',()=>{
+ const x=example().data.comps[0]
+ const score=en=>coach.rank({name:en,en},x,{})[0]
+ assert.equal(score('Aim High'),'C')
+ x.units[1].cost=5;x.style='Fast 9'
+ assert.equal(score('Aim High'),'S')
+ assert.equal(score('Cloning'),'B')
+ x.style='Reroll 5'
+ assert.equal(score('Cloning'),'S')
+ assert.equal(score('Team Building'),'S')
+ assert.equal(score('Late Game Specialist'),'C')
+})
+test('Konter vergleichen Vorlagen und bieten bei fehlendem Risiko weiterhin alle Gegner an',()=>{
+ const vm=require('node:vm')
+ const teams=example().data.comps
+ teams.forEach((v,i)=>v.units.forEach(u=>u.id+='_'+i))
+ const context={comps:()=>teams}
+ vm.runInNewContext(require('node:fs').readFileSync('client/planning.js','utf8'),context)
+ assert.equal(context.threats(teams[0]).length,0)
+ assert.equal(context.opponents(teams[0]).length,2)
+ teams[0].units[0].items=[{id:'DA_HandOfJustice'}]
+ teams[2].units[0].items=[{id:'DA_RedBuff'}]
+ assert.equal(context.opponents(teams[0])[0].i,2)
+ assert.equal(context.pivots(teams[0],teams[2])[0].i,1)
+})

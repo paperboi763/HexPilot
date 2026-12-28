@@ -83,7 +83,7 @@ const Coach=(()=>{
   const order=['Kern','Ergänzung','Übergang','Alternative','Luxus']
   return [...roster,...extra].sort((a,b)=>order.indexOf(a.group)-order.indexOf(b.group))
  }
- function rank(a,x,db){
+ function rank(a,x,db,items={}){
   const rr=x.style.startsWith('Reroll'),name=a.en,desc=a.info||'',traits=x.units.flatMap(u=>db[u.id]?.traits||[])
   const en=a.name.toLowerCase(),norm=s=>s.toLowerCase().replace(/[^a-zäöüß]/g,'')
   const core=x.units[0],traitsCore=db[core.id]?.traits||[]
@@ -98,6 +98,30 @@ const Coach=(()=>{
    }
    if(traits.length)return ['C','Kein passendes Merkmal im Namen erkannt']
   }
+  const high=x.units.filter(u=>u.cost===5)
+  if(name==='Aim High')return high.length?[x.style==='Fast 9'?'S':'A','Bonus für 5-Gold-Käufe wie '+high[0].name+' · Freischaltungen beachten']:['C','Die Vorlage enthält keinen 5-Gold-Champion']
+  if(name==='Cloning')return rr?['S','Zufallskopien helfen bei den Drei-Sterne-Zielen']:['B','Zufallskopien statt Gold für den Levelaufstieg']
+  if(name==='Booster Box'||/^Booster Pack/.test(name))return ['B','Zufällige Champions · kein garantierter Treffer für '+core.name]
+  if(/^Heroic Grab Bag|^Team Building/.test(name))return rr&&core.cost<=3?['S','Die kleinen Duplikatoren passen zu '+core.name]:['B','Kleine Duplikatoren sind auf Einheiten bis 3 Gold begrenzt']
+  if(name==='Late Game Specialist')return x.style==='Fast 9'?['S','Die Auszahlung passt zum Ziel auf Level 9']:['C','Der Goldbonus setzt Level 9 voraus']
+  if(name==='Shopping Spree')return rr?['B','Rolls sind an Levelaufstiege gebunden']:['S','Zusätzliche Shops bei jedem Levelaufstieg']
+  if(name==='Silver Spoon')return rr?['B','Frühe Erfahrung verschiebt das Rollfenster']:['A','10 ERF unterstützen den Levelplan']
+  if(/^Advanced Loan/.test(name))return ['B','Frühes Gold kostet einen Rang der nächsten Augmentierung']
+  if(name==='Bodyguard Training')return [rr?'A':'S','Rüstung und Magieresistenz skalieren mit dem Level']
+  if(name==='Hard Bargain')return ['B','Zusätzliches Gold gegen freie Wahl im Karussell']
+  if(/^Blind Box/.test(name))return ['B','Zufälliger Effekt und Goldverlust sind schwer planbar']
+  if(/^Champ Delivery/.test(name)){
+   const price=Number(desc.match(/(\d)-Gold-Champion/)?.[1])
+   const goals=x.units.filter(u=>u.cost===price)
+   if(price)return [price===core.cost&&rr?'S':goals.length?'A':'C',goals.length?'Passende Kostenstufe für '+goals.map(u=>u.name).join(', '):'Keine Einheit dieser Kostenstufe in der Vorlage']
+  }
+  if(/^(Backup Bows|Marksman Apprentice|Tank Apprentice|Beltsmith|Staffsmith|Swordsmith|Replication)/.test(name)){
+   const best=components(x,items).find(v=>name==='Replication'?v.n>=3:desc.includes(items[v.id].name))
+   if(best)return [best.n>=3?'S':'A',items[best.id].name+' · '+best.n+'× im Itemplan']
+   if(name==='Replication')return ['B','Die Vorlage verteilt den Bedarf auf verschiedene Komponenten']
+  }
+  if(/^(Small Grab Bag|Big Grab Bag|Woven Magic|Salvage Bin|Buried Treasures|Radiant Relics|Living Forge|Latent Forge)/.test(name))return ['A','Zusätzliche Item-Optionen für das Endboard']
+  if(/^(Invested|All That Shimmers|Investment Strategy|Hustler|Money Monsoon)/.test(name))return ['A','Wirtschaftsbonus für '+(rr?'zusätzliche Rolls':'Level und spätere Shops')]
   if(/Trade Sector|Prismatic Ticket|Rolling For Days|Commerce Core|Pandora.s Bench|Worth the Wait|Weight The Worth/i.test(name))
     return rr?['S','Passt zur Suche nach drei Sternen']:['B','Die Vorlage priorisiert Level statt vieler Rolls']
   if(/Level Up!|Hedge Fund|Patient Study|Birthday Present|Knowledge Download|Going Long|Bronze For Life.*XP/i.test(name))
@@ -107,7 +131,9 @@ const Coach=(()=>{
   if(/3 Stern|3-Stern|Aktualisier|Shop.*kostenlos/i.test(desc)&&rr)return ['A','Unterstützt Rerolls oder Aufwertungen']
   if(/Erfahrungspunkte|\bEP\b/i.test(desc)&&!rr)return ['A','Erfahrung passt zum Levelplan']
   if(/Angriffstempo/i.test(desc)&&core.items.some(i=>itemRole(i.id)==='speed'))return ['A','Angriffstempo passt zu '+core.name]
-  return ['B','Situativ · Effekt und Bedingungen selbst prüfen']
+  if(/Du erhältst \d+ Gold[.,]/i.test(desc))return ['B','Goldbonus · weitere Bedingungen beachten']
+  if(/zufällig/i.test(desc))return ['B','Zufallseffekt · Nutzen für die Vorlage schwankt']
+  return ['B','Situativ · für den Effekt aufklappen']
  }
  const formations=[
   ['Standard','Ausgangspositionen der Teamvorlage.'],

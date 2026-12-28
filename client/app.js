@@ -16,7 +16,7 @@ const comps=()=>data[set]?.comps||[],c=()=>plan?.copy||comps()[idx],augs=()=>dat
 function toast(msg){$('#toast').textContent=msg;$('#toast').className='show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').className='',2600)}
 function store(){try{localStorage.setItem('hexpilot.v1',JSON.stringify(prefs))}catch{toast('Speicher gesperrt. Änderungen gelten nur für diese Sitzung.')}}
 function reset(){layoutMode=0;pos=c().units.map(x=>x.p);picked=-1}
-function select(i){stage=0;showRecipes=false;rankFilter='';recipeFilter='';targetId="";idx=i;plan=null;reset();prefs.last[set]=idx;prefs.selected??={};prefs.selected[set]=comps()[idx].source;if(idx===enemy)enemy=idx===0?1:0;store()}
+function select(i){stage=0;showRecipes=false;rankFilter='';recipeFilter='';targetId="";idx=i;plan=null;reset();prefs.last[set]=idx;prefs.selected??={};prefs.selected[set]=comps()[idx].source;ensureEnemy(true);store()}
 function switchSet(n){resetDetection();set=prefs.set=n;search='';filter='Alle';matches=[];status='';augQ='';enemy=0;select(Math.max(0,comps().findIndex(x=>x.source===prefs.selected?.[n])))}
 function head(){
  $('#top').innerHTML=`<div class="topin"><button data-do="tab:0" class="brand">${logo}<b>Hex<span>Pilot</span></b></button><nav>${tabs.map(([icon,t],i)=>button('tab:'+i,ic(icon)+t,tab===i?'on':'')).join('')}</nav><div class="controls"><label class="picker">Set ${set} ${ic('chevron-down',16)}<select aria-label="Set auswählen" id="set">${Object.keys(data).map(Number).sort((a,b)=>b-a).map(n=>`<option value="${n}" ${n==set?'selected':''}>Set ${n} · ${sets[n]}</option>`).join('')}</select></label>${button('sources',ic('settings',19),'icon','Einstellungen & Quellen')}${button('overlay',ic('picture-in-picture-2',19)+'<span>'+(pip?'Overlay aktiv':'Overlay starten')+'</span>','primary','Overlay starten')}</div></div>`
@@ -92,8 +92,15 @@ function sources(){
  <p class="fine">HexPilot ist ein unabhängiges Fanprojekt und wird von Riot Games weder unterstützt noch gesponsert. Teamfight Tactics und die verwendeten Spielgrafiken gehören Riot Games. OCR mit Tesseract.js, Icons von Lucide, Schriften Inter und Space Grotesk.</p>`)
 }
 function options(n){return comps().map((x,i)=>`<option value="${i}" ${n===i?'selected':''}>${x.tier} · ${esc(x.name)} · ${esc(x.style)}</option>`).join('')}
-function counters(){
- if(comps().length<2||!comps()[enemy])return '<p>Für dieses Set ist keine zweite Aufstellung verfügbar.</p>';const a=c(),b=comps()[enemy],carry=b.units[0],tank=b.units.find(u=>u.items.length>=2&&u.p<14&&u!==carry)
+function enemyOptions(n){
+ return comps().map((x,i)=>x.source===c().source?'':`<option value="${i}" ${n===i?'selected':''}>${x.tier} · ${esc(x.name)} · ${esc(x.style)}</option>`).join('')
+}
+function ensureEnemy(force=false){
+ if(!c())return
+ if(force||!comps()[enemy]||comps()[enemy].source===c().source)enemy=opponents(c())[0]?.i??-1
+}
+function matchNotes(a,b){
+ const carry=b.units[0],tank=b.units.find(u=>u.items.length>=2&&u.p<14&&u!==carry)
  let conflict=a.units.filter(u=>b.units.some(v=>v.id===u.id)).map(u=>u.name),melee=carry.p<14
  let ids=carry.items.map(j=>j.id).join(' '),ap=/Jeweled|Rabadon|Archangel|Nashor|Gunblade|Mana|VoidStaff|BlueBuff/i.test(ids)
  let physical=/Infinity|Deathblade|LastWhisper|Bloodthirster|Kraken|EdgeOfNight|Sterak/i.test(ids)
@@ -103,7 +110,13 @@ function counters(){
  ['target','Positionierung',melee?`${carry.name} startet vorne. Stelle einen robusten Tank in den Weg und halte ${a.units[0].name} aus dem direkten Nahkampf heraus.`:`${carry.name} steht ${carry.p%7<3?'links':carry.p%7>3?'rechts':'mittig'} in der Vorlage. Verteile deine Einheiten gegen Flächenschaden und vermeide eine freie Angriffslinie auf ${a.units[0].name}.`],
  ['shield','Defensive',`Die Items von ${carry.name} sprechen für ${defenses}. ${answer}`],
  ['users','Umkämpfte Picks',conflict.length?`Beide Teams nutzen ${conflict.join(', ')}. Prüfe vor einem teuren Reroll, wie viele Kopien bereits im Umlauf sind.`:'Keine gemeinsamen Einheiten in den beiden Vorlagen. Die Kerntruppen können unabhängig gesammelt werden.']]
- return `<div class="pageTitle"><h1>Konter</h1><p>Planung vor dem Spiel · Set ${set} · Keine Live-Lobbydaten</p></div>${riskPanel(a,enemy)}<div class="versus">${[a,b].map((x,i)=>`<section class="panel"><label>${i?'Gegnerische Comp':'Deine Comp'}<select id="${i?'enemy':'own'}">${options(i?enemy:idx)}</select></label>${board(true,x.units,i?x.units.map(v=>v.p):pos)}</section>`).join('')}</div>
+ return notes
+}
+function counters(){
+ ensureEnemy()
+ if(!comps()[enemy])return '<p>Für dieses Set ist keine zweite Aufstellung verfügbar.</p>'
+ const a=c(),b=comps()[enemy],notes=matchNotes(a,b)
+ return `<div class="pageTitle"><h1>Konter</h1><p>Planung vor dem Spiel · Set ${set} · Keine Live-Lobbydaten</p></div>${riskPanel(a,enemy)}<div class="versus">${[a,b].map((x,i)=>`<section class="panel"><label>${i?'Gegnerische Comp':'Deine Comp'}<select id="${i?'enemy':'own'}">${i?enemyOptions(enemy):options(idx)}</select></label>${board(true,x.units,i?x.units.map(v=>v.p):pos)}</section>`).join('')}</div>
  <div class="advice">${notes.map(([icon,t,p])=>`<section class="panel">${title(icon,t)}<p>${esc(p)}</p></section>`).join('')}</div><footer>Eigene Einschätzung ohne Matchup-Statistik ${button('tab:0','Zur Aufstellung '+ic('arrow-right',16),'sub')}</footer>`
 }
 function edit(fresh=false){
@@ -143,7 +156,7 @@ function scanButtons(){
 }
 function augCard(a){return `<div class="acard">${augImg(a)}<div><h3>${esc(a.name)}</h3><small>${esc(a.en)}</small><p>${esc(a.info)}</p></div></div>`}
 function result(){
- return `${iconResults()}<div class="status" role="status">${busy?ic('refresh-cw',16):''}${esc(status)}</div>${matches.length?`<div class="results">${matches.map(i=>augCard(augs()[i])).join('')}</div>`:''}`
+ return `<div class="status" role="status">${busy?ic('refresh-cw',16):''}${esc(status)}</div>${matches.length?'<div class="detected">'+staticCards()+'</div>':''}${iconResults()}`
 }
 function augPage(){
  return `<div class="pageTitle"><h1>Augments</h1><p>Erkenne deutsche und englische Augment-Namen oder suche im Katalog von Set ${set}.</p></div>
@@ -162,9 +175,13 @@ function updateScan(){
  const d=pip.document
  const badge=d.querySelector('#liveNotice')
  if(badge)badge.innerHTML=liveNotice()
+ const sourceBar=d.querySelector('.sourceBar')
+ if(sourceBar)sourceBar.outerHTML=linkedControls()
  const results=d.querySelector('#miniResults')
  if(results){
+  const expanded=Array.from(results.querySelectorAll('details[open]'),el=>el.dataset.aug)
   results.innerHTML=result()
+  results.querySelectorAll('details').forEach(el=>{el.open=expanded.includes(el.dataset.aug)})
   d.querySelectorAll('[data-do=capture],[data-do=upload]').forEach(x=>x.disabled=busy)
   const auto=d.querySelector('.autoPanel')
   if(auto)auto.outerHTML=autoControl()
@@ -215,7 +232,7 @@ async function scan(f){
  if(busy||autoWorking){toast('Erkennung läuft bereits');return}
  resetDetection()
  busy=true;matches=[];status=f?'Bild wird geladen …':'Fenster auswählen …';updateScan()
- const active=set
+ const active=set,startCycle=cycle
  let stream,bmp
  try{
  bmp=await createImageBitmap(f)
@@ -237,28 +254,27 @@ async function scan(f){
  hit=parseText(text+'\n'+(await w.recognize(canvas)).data.text)
  }
  const found=await iconsFound
- if(active===set){mergeDetections(hit,found);status=matches.length||visibleIcons.length?'Mögliche Treffer · Bitte mit den angezeigten Namen abgleichen.':'Keine eindeutigen Treffer. Schneide das Bild auf die Namen zu oder nutze die Suche.'}
+ if(active===set&&startCycle===cycle){mergeDetections(hit,found);status=matches.length||visibleIcons.length?'Mögliche Treffer · Bitte mit den angezeigten Namen abgleichen.':'Keine eindeutigen Treffer. Schneide das Bild auf die Namen zu oder nutze die Suche.'}
  }catch(e){
  status=e.name==='NotAllowedError'?'Freigabe abgebrochen oder nicht erlaubt.':f?'Bild konnte nicht gelesen werden. Bitte PNG oder JPG verwenden.':'Aufnahme nicht möglich. Nutze einen Screenshot oder starte den Scan im Hauptfenster.'
  if(engine&&e.message==='timeout')engine=null
  }finally{stream?.getTracks().forEach(t=>t.stop());bmp?.close();busy=false;updateScan();settle()}
 }
-async function openOverlay(){
- if(!c()){client.show();return}
- if(pip&&!pip.closed){client.focus();return}
+function createOverlay(){
  pip=window.open('about:blank','hexpilot-mini','popup,width=414,height=640')
  if(!pip){toast('Overlay konnte nicht geöffnet werden.');return}
  let d=pip.document;d.title='HexPilot Overlay'
  let s=d.createElement('link');s.rel='stylesheet';s.href=new URL('style.css',location.href).href;d.head.append(s);let g=s.cloneNode();g.href=new URL('guide.css',location.href).href;d.head.append(g);d.body.className='compact'
  d.addEventListener('click',click);d.addEventListener('change',change)
 
- d.addEventListener('input',miniInput);client.opacity(alpha/100);mini=tab===1?4:0;head();updatePip()
+ d.addEventListener('pointerdown',e=>{if(!e.target.closest('.choiceBox'))d.querySelectorAll('.choiceList').forEach(l=>l.hidden=true)})
+ d.addEventListener('input',miniInput);client.opacity(alpha/100);head();updatePip()
 }
 function updatePip(){
  if(!pip||pip.closed)return
  let d=pip.document
  let y=d.querySelector('.miniBody')?.scrollTop||0
- d.body.innerHTML=miniView()
+ d.body.innerHTML=miniView();overlaySelects(d)
  d.querySelector('.miniBody').scrollTop=y
  d.querySelectorAll('[data-do=capture],[data-do=upload]').forEach(x=>x.disabled=busy)
 }
@@ -273,7 +289,7 @@ function change(e){
  }
  if(id==='set'){switchSet(n);if($('#list'))$('#list').scrollTo(0,0)}
  else if(id==='own'||id==='miniComp'){select(n)}
- else if(id==='enemy')enemy=n
+ else if(id==='enemy'){if(comps()[n]&&comps()[n].source!==c().source)enemy=n}
  else return
  render()
  if(tab===0)$('#list .active')?.scrollIntoView({block:'nearest',inline:'nearest'})
@@ -282,14 +298,15 @@ function move(p,q){layoutMode=-1;pos=pos.map(v=>v===p?q:v===q?p:v);picked=-1;rep
 function click(e){
  const b=e.target.closest('[data-do]');if(!b)return
  const [action,value]=b.dataset.do.split(':'),n=Number(value)
+ if(overlayAction(action,n,b))return
  if(guideAction(action,value,n,b.ownerDocument))return
  let scroll=false
  switch(action){
  case 'close':$('#modal').close();return
- case 'tab':tab=n;picked=-1;scroll=true;break
+ case 'tab':if(n===2&&tab!==2)ensureEnemy(true);tab=n;picked=-1;scroll=true;break
  case 'risk':enemy=n;tab=2;scroll=true;break
  case 'alternative':guide=0;select(n);tab=0;search='';filter='Alle';scroll=true;break
- case 'counter':enemy=threats(c())[0]?.i??enemy;tab=2;scroll=true;break
+ case 'counter':ensureEnemy(true);tab=2;scroll=true;break
  case 'choose':select(n);scroll=true;break
  case 'filter':filter=value;$('#list').scrollTop=0;break
  case 'fav':prefs.favorites=liked(n)?prefs.favorites.filter(v=>v!==comps()[n].source):[...prefs.favorites,comps()[n].source];store();break
@@ -311,7 +328,7 @@ function click(e){
  modal(item.name,img(item.id,item.name,'avatar')+`<p>In ${esc(c().name)} für ${esc(c().units.filter(u=>u.items.some(i=>i.id===value)).map(u=>u.name).join(', '))} vorgesehen.</p>`);return}
  case 'aug':modal('Augment',augCard(augs()[n]));return
  case 'overlay':openOverlay();return
- case 'mini':mini=n;updatePip();pip.document.querySelector('.miniBody').scrollTop=0;return
+
  case 'exit':pip?.close();return
  case 'sync':b.disabled=true;client.refresh().then(state);return
  case 'capture':chooseWindow();return

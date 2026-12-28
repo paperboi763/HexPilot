@@ -6,7 +6,7 @@ function stamp(){
  return button('sources','<i></i>'+esc(label),'patch '+(meta.error||meta.hostStale?'failed':''),'Aktualisierung und Einstellungen')
 }
 function welcome(){
- $('#top').innerHTML=`<div class="topin"><div class="brand">${logo}<b>Hex<span>Pilot</span></b></div><small>Desktop · 1.4</small></div>`
+ $('#top').innerHTML=`<div class="topin"><div class="brand">${logo}<b>Hex<span>Pilot</span></b></div><small>Desktop · 1.4.1</small></div>`
  $('#main').className='welcome'
  $('#main').innerHTML=`<section class="panel"><div class="emblem">${logo}</div>
  <h1>HexPilot startet</h1><div id="sync">${settingsPanel()}</div>
@@ -52,7 +52,7 @@ function ingest(d){
    }
    resetDetection()
  }
- store()
+ ensureEnemy();store()
  const focusId=document.activeElement?.id
  render()
  if(['find','afind'].includes(focusId))document.getElementById(focusId)?.focus()
@@ -98,7 +98,7 @@ async function chooseWindow(){
 }
 async function launch(){
  welcome()
- client.closed(()=>{pip=null;if(c())head()})
+ client.closed(()=>{pip=null;releaseSource();if(c())head()})
  client.toggle(openOverlay)
  client.onState(state)
  $('#modal').addEventListener('close',()=>{if(!$('#modal').open){$('#modal').innerHTML='';settle()}})

@@ -1,4 +1,4 @@
-HexPilot 1.4.0 · Testversion
+HexPilot 1.4.1
 
 Windows 10 oder 11 x64
 HexPilot vor der Installation über das Symbol im Infobereich ganz beenden.
@@ -22,7 +22,20 @@ Der Client prüft alle 15 Minuten auf Änderungen und behält bei einem Ausfall
 den letzten Stand. Der Datenanbieter aktualisiert alle sechs Stunden.
 Strategien vor einem Update sicherheitshalber über das Zahnrad exportieren.
 
-Neu in 1.4
+Overlay starten
+1. Starte die TFT-Partie im randlosen Fenstermodus.
+2. Klicke oben rechts auf „Overlay starten“. Wähle das laufende Spiel aus.
+   Es heißt oft „League of Legends (TM) Client“. Wenn die Partie noch lädt,
+   klicke nach dem Laden auf „Liste aktualisieren“.
+3. Das Overlay öffnet sich oben rechts. Ziehe es an der Titelleiste an die
+   gewünschte Stelle. Über den Fensternamen kannst du die Auswahl ändern.
+4. „Augments“ startet einen Scan. Die angezeigten Ränge und Gründe gelten
+   für die gewählte Teamvorlage. Klicke auf einen Eintrag für den Effekt.
+5. „Konter“ vergleicht deine Comp mit einer von dir gewählten Vorlage.
+   Die drei Vorschläge zeigen mögliche Risiken und passende Anpassungen.
+   Unter „Mehr“ findest du Ränge, Pivots und den Economy-Rechner.
+
+Strategieplanung
 • Fahrplan zeigt sechs Phasen pro Spielstil. Wähle die Phase selbst.
 • Einkauf enthält Sternziele und Übergangsträger. Die Haken bleiben für jede
   Comp lokal gespeichert. Zu Beginn einer neuen Partie „Zurücksetzen“ wählen.
@@ -34,7 +47,7 @@ Neu in 1.4
 • Economy verwendet veränderbare Beispielwerte. Kostenstufen-Chance, Pool
   und Zielkopien für jeden Zielchampion selbst einstellen.
 • Im Overlay die Titelleiste ziehen und die Größe über den Rand ändern.
-  Unten die Deckkraft einstellen. „Mehr“ öffnet Erkennung und weitere Tools.
+  Unten die Deckkraft einstellen. Zum Tippen im Rechner die Tastatur einschalten.
 • Beim Start prüft HexPilot GitHub auf neue stabile Versionen. Das Zahnrad
   zeigt Hinweise und den Link zum Download. Installation von Hand durchführen.
 
@@ -45,17 +58,18 @@ einem Wechsel behalten könntest. Das ist eine Heuristik ohne Siegquoten.
 Es findet keine Überwachung der Lobby oder der Gegner statt.
 
 Automatische Erkennung
-Im Zahnrad oder unter Augments einmal „Automatisch scannen“ einschalten.
-Die Einstellung bleibt gespeichert. Unter macOS die Bildschirmaufnahme
-für HexPilot erlauben und bei Bedarf die App neu starten. Nutze das randlose
-Spielfenster. TFT und League können denselben Fenstertitel verwenden.
-Schalte den Scan aus, wenn du andere League-Modi spielst.
+Die Auswahl startet sofort den lokalen Scan für dieses Fenster. Der Scan
+wiederholt sich alle 5 Sekunden, solange keine Auswertung läuft. Du kannst
+ihn im Overlay pausieren und einzeln über „Jetzt scannen“ auslösen.
+Geht das gewählte Fenster verloren, wähle es über „Neu verbinden“ erneut.
+Ohne Overlay gilt die separate Einstellung zur automatischen Erkennung
+im Hauptfenster. Sie sucht nach einem eindeutigen Spieltitel. TFT und League
+können denselben Titel verwenden. Für andere League-Modi den Scan abschalten.
 
-HexPilot prüft alle fünf Sekunden das eindeutig erkannte Spielfenster, auch
-bei geschlossenem Hauptfenster. Läuft noch eine Auswertung, wird der nächste
-Durchlauf ausgelassen. Wenn das Spiel schließt, wartet die App auf die nächste
-Partie. Bei abweichendem Fenstertitel, schwarzer Aufnahme oder fehlender
-Berechtigung kannst du einen Screenshot laden.
+Unter macOS die Bildschirmaufnahme für HexPilot erlauben und bei Bedarf
+neu starten. Bei schwarzem Bild prüfen, ob TFT sichtbar und im randlosen
+Fenstermodus ist. Exklusives Vollbild kann Aufnahme und Overlay verhindern.
+Alternativ kannst du unter „Augments“ im Hauptfenster ein Bild laden.
 
 Unter Augments erscheinen mögliche Treffer. Das Overlay zeigt einen Hinweis.
 Ohne Overlay können bei neuen Augments Systemmeldungen erscheinen. Die App

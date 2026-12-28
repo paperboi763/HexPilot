@@ -18,9 +18,12 @@ function matchup(a,b){
   warn(overlap.some(u=>u.id===core.id)?3:1,'Gemeinsame Picks','Beide Vorlagen brauchen '+overlap.map(u=>u.name).join(', ')+'.','Bereite eine Alternative mit weniger gemeinsamen Einheiten vor.')
  return {risks,score:risks.reduce((total,x)=>total+x.weight,0),overlap}
 }
+function opponents(a){
+ return comps().map((b,i)=>({i,b,...matchup(a,b)})).filter(v=>v.b.source!==a.source)
+ .sort((a,b)=>b.score-a.score||a.i-b.i)
+}
 function threats(a){
- return comps().map((b,i)=>({i,b,...matchup(a,b)})).filter(v=>v.b.source!==a.source&&v.score>0)
- .sort((a,b)=>b.score-a.score).slice(0,3)
+ return opponents(a).filter(v=>v.score>0).slice(0,3)
 }
 function pivots(a,b){
  const score=matchup(a,b).score

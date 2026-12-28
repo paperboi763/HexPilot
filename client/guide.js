@@ -92,7 +92,7 @@ function pivotPage(tiny=false){
 }
 const gradeOrder=['S+','S','A','B','C']
 function grades(x){
- return augs().map((a,i)=>{const [g,why]=Coach.rank(a,x,db());return {a,i,g,why}}).sort((a,b)=>gradeOrder.indexOf(a.g)-gradeOrder.indexOf(b.g)||a.a.name.localeCompare(b.a.name,'de'))
+ return augs().map((a,i)=>{const [g,why]=Coach.rank(a,x,db(),book());return {a,i,g,why}}).sort((a,b)=>gradeOrder.indexOf(a.g)-gradeOrder.indexOf(b.g)||a.a.name.localeCompare(b.a.name,'de'))
 }
 function augRanks(tiny=false){
  const ranks=grades(c()).filter(r=>!rankFilter||r.g===rankFilter)
@@ -155,11 +155,9 @@ function ecoInput(e){
 }
 function miniView(){
  const x=c()
- const tabs=['Board','Shop','Items','Plan','Mehr']
- const glyphs=['hexagon','users','sword','route','layout-grid']
- const head=`<div class="miniHead"><strong>${logo} HexPilot</strong><small>Set ${set} · ${esc(x.style)}</small>${button('exit',ic('x',16),'icon','Schließen')}</div>
+ const head=`<div class="miniHead"><strong>${logo} HexPilot</strong><small>Set ${set} · ${esc(x.style)}</small>${button('home',ic('layout-grid',15),'icon','Hauptfenster öffnen')}${button('exit',ic('x',16),'icon','Schließen')}</div>
  <div class="miniSelect">${badge(x.tier)}<select id="miniComp" aria-label="Comp">${options(idx)}</select></div>
- <div class="miniNav">${tabs.map((v,i)=>button('mini:'+i,ic(glyphs[i],13)+v,mini===i||i===4&&mini>4?'current':'')).join('')}</div><div id="liveNotice">${liveNotice()}</div>`
+ ${overlayTabs()}${linkedControls()}<div id="liveNotice">${liveNotice()}</div>`
  let body=''
  if(mini===0){
   const r=Coach.road(x)[stage]
@@ -170,14 +168,15 @@ function miniView(){
  }else if(mini===1)body=shopping(true)
  else if(mini===2)body=kit(true)
  else if(mini===3)body=timeline(true)+(plan?.note?'<p class="note">'+esc(plan.note)+'</p>':'')
+ else if(mini===4)body=overlayScan()
+ else if(mini===8)body=counterView()
+ else if(mini===9)body=coachTitle('TFT-Fenster auswählen','')+sourceHtml
  else{
-  const menus=['Augments','Ränge','Pivots','Economy','Konter']
-  body=`<div class="subNav">${menus.map((v,i)=>button('mini:'+(i+4),v,mini===i+4?'current':'')).join('')}</div>`
-  if(mini===4)body+=autoControl()+scanButtons()+'<div id="miniResults">'+result()+'</div>'
+  const menus=['Ränge','Pivots','Economy']
+  body=`<div class="subNav">${menus.map((v,i)=>button('mini:'+(i+5),v,mini===i+5?'current':'')).join('')}</div>`
   if(mini===5)body+=augRanks(true)
   if(mini===6)body+=pivotPage(true)
-  if(mini===7)body+=economy(true)
-  if(mini===8)body+=coachTitle('Mögliche Konter','Vorlagen · keine Lobbydaten')+threats(x).map(v=>`<div class="pivotCard"><div class="pivotTop">${img(v.b.units[0].id,'','tile')}<strong>${esc(v.b.name)}</strong></div>${v.risks.map(r=>`<p><b>${esc(r.tag)}</b> · ${esc(r.adjust)}</p>`).join('')}</div>`).join('')
+  if(mini===7)body+=button('typing',editMode?'Tastatur freigeben':'Tastatur für Rechner aktivieren','sub gold')+economy(true)
  }
  return head+'<div class="miniBody">'+body+'</div><label class="opacity">Deckkraft<input type="range" min="55" max="100" value="'+alpha+'" id="alpha"><output>'+alpha+' %</output></label>'
 }
@@ -216,7 +215,7 @@ let versionState=null
 function versionPanel(){
  const v=versionState
  const status=!v?'Prüfung läuft …':v.error?'GitHub derzeit nicht erreichbar.':v.current?'Kein neueres Release.':'Version '+v.v+' verfügbar'
- return `<div class="versionBox"><strong>HexPilot 1.4.0</strong><p>${esc(status)}</p>
+ return `<div class="versionBox"><strong>HexPilot 1.4.1</strong><p>${esc(status)}</p>
  ${v?.url?'<details open><summary>Änderungen</summary><p>'+esc(v.notes||'Keine Versionshinweise.')+'</p></details>'+button('upgrade',v.direct?'Herunterladen':'Release öffnen','primary'):''}
  ${v?button('versions','Auf Updates prüfen','secondary'):''}</div>`
 }

@@ -2,7 +2,7 @@
   "name": "hexpilot",
   "productName": "HexPilot",
   "main": "main.cjs",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "TFT Desktop Companion",
   "private": true
 }

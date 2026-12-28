@@ -1,18 +1,18 @@
 'use strict'
 let autoWorking=false,visibleIcons=[],worker=null,catalogKey='',labelsById=new Map()
 let scanState='waiting',loopTimer=null,cycle=0,lastNotice='',misses=0,live=false
-const automatically=()=>localStorage.getItem('hexpilot.scan.v1')==='on'
+const automatically=()=>source?linkedScan:localStorage.getItem('hexpilot.scan.v1')==='on'
 function autoControl(){
  const on=automatically()
  return `<div class="autoPanel">
  <label class="launch"><input id="autoscan" type="checkbox" ${on?'checked':''}> Automatisch scannen · alle 5 Sek.</label>
- <p>Einmal aktivieren. HexPilot prüft auch im Hintergrund das erkannte TFT- oder League-Spielfenster. Bilder bleiben lokal und werden verworfen. Beenden oder Ausschalten stoppt die Erkennung.</p>
+ <p>${source?'Für diese Overlay-Sitzung · '+esc(source.name):'Ohne Overlay wird nur ein eindeutig erkanntes Spielfenster geprüft.'} Die Bilder bleiben lokal und werden verworfen.</p>
  ${scanLabel()}</div>`
 }
 function scanLabel(){
  const on=automatically()
- const text={waiting:'Warte auf das Spielfenster',denied:'Bildschirmaufnahme erlauben oder Screenshot laden',hidden:'Spielfenster nicht sichtbar',paused:'Pausiert',working:'Lokale Erkennung läuft …',empty:'Aktiv · keine eindeutigen Treffer',found:'Aktiv · Treffer erkannt',failed:'Aufnahme nicht lesbar · nächster Versuch automatisch'}
- return `<span class="scanState ${!on?'off':['denied','failed'].includes(scanState)?'issue':''}">${on?text[scanState]:'Automatische Erkennung aus'}</span>`
+ const text={lost:'Fenster nicht mehr verfügbar · oben neu wählen',black:'Schwarzes Bild · TFT auf randlos umstellen',waiting:'Warte auf das Spielfenster',denied:'Bildschirmaufnahme erlauben oder Screenshot laden',hidden:'TFT einblenden · kein sichtbares Bild',paused:'Pausiert',working:'Lokale Erkennung läuft …',empty:'Bild gelesen · keine Treffer',found:'Erkannt',failed:'Aufnahme nicht lesbar · nächster Versuch automatisch'}
+ return `<span class="scanState ${!on?'off':['denied','failed','lost','black'].includes(scanState)?'issue':''}">${scanState==='working'||scanState==='lost'||on||snapshotAt?text[scanState]+(snapshotAt&&['found','empty'].includes(scanState)?' · '+new Date(snapshotAt).toLocaleTimeString('de-DE'):''):'Scan pausiert'}</span>`
 }
 function markState(s){
  scanState=s
@@ -23,7 +23,9 @@ function resetDetection(){
 }
 function setAutomatic(on){
  cycle++
- localStorage.setItem('hexpilot.scan.v1',on?'on':'off')
+ snapshotAt=0
+ if(source)linkedScan=on
+ else localStorage.setItem('hexpilot.scan.v1',on?'on':'off')
  if(live)resetDetection()
  if(!on&&!autoWorking&&!busy)forgetTemplates()
  scanState='waiting'
@@ -92,34 +94,51 @@ async function detectIcons(bmp){
 function mergeDetections(text,icons){
  visibleIcons=icons.filter(v=>v.type!=='aug').slice(0,8)
  const glyphs=icons.filter(v=>v.type==='aug').map(v=>v.index)
- matches=[...new Set([...text,...glyphs])].slice(0,3)
+ matches=[...new Set([...glyphs,...text])].slice(0,3)
 }
 async function autoNames(bmp){
  const w=await getEngine()
- const scale=Math.min(2,1550/bmp.width)
  const canvas=document.createElement('canvas')
+ const scale=Math.min(2,1700/bmp.width)
  canvas.width=Math.round(bmp.width*scale);canvas.height=Math.round(bmp.height*scale*.72)
  const ctx=canvas.getContext('2d',{willReadFrequently:true})
  ctx.filter='grayscale(100%) invert(100%) contrast(220%)'
  ctx.drawImage(bmp,0,bmp.height*.12,bmp.width,bmp.height*.72,0,0,canvas.width,canvas.height)
- return parseText((await w.recognize(canvas)).data.text)
+ const raw=(await w.recognize(canvas)).data.text
+ const hit=parseText(raw)
+ if(hit.length===3||mini!==4||!pip)return hit
+ // Stack the three card interiors so sparse OCR does not join adjacent titles.
+ const cards=document.createElement('canvas')
+ const width=Math.round(canvas.width*.3),height=Math.round(canvas.height*.55)
+ cards.width=width+24;cards.height=(height+12)*3
+ const brush=cards.getContext('2d')
+ brush.fillStyle='#fff';brush.fillRect(0,0,cards.width,cards.height)
+ for(let i=0;i<3;i++)brush.drawImage(canvas,Math.round(canvas.width*(.05+.3*i)),Math.round(canvas.height*.18),width,height,12,6+(height+12)*i,width,height)
+ const extra=(await w.recognize(cards)).data.text
+ return parseText(raw+'\n'+extra)
 }
 function clearLive(){
  if(live){resetDetection();updateScan()}
 }
-async function autoTick(){
- if(!automatically()||!c()||busy||autoWorking)return
+let retryScan=false
+async function autoTick(manual=false){
+ if(manual!==true&&!automatically()||!c()||busy)return
+ if(autoWorking)return
  if(set!==activeSet){markState('paused');return}
  const token=cycle,key=lastTag,active=set
- const valid=()=>cycle===token&&automatically()&&set===active&&lastTag===key
+ const valid=()=>cycle===token&&(manual===true||automatically())&&set===active&&lastTag===key
  autoWorking=true
  let bmp
  try{
-  const frame=await client.gameFrame()
+  markState('working')
+  const frame=await client.gameFrame(manual===true,source?.id||null)
   if(!valid())return
   if(!frame.image){
+   if(frame.state==='cooldown'){markState(live?'found':snapshotAt?'empty':'waiting');return}
+   snapshotAt=0
+   if(frame.state==='lost'){clearInterval(loopTimer);linkedScan=false}
    markState(frame.state)
-   clearLive();if(worker)forgetTemplates()
+   clearLive();updateScan();if(worker)forgetTemplates()
    return
   }
   markState('working')
@@ -137,15 +156,16 @@ async function autoTick(){
   const [text,icons]=await Promise.allSettled([ocr,detectIcons(bmp)])
   if(!valid())return
   if(text.status==='rejected'&&icons.status==='rejected')throw Error('scan')
+  snapshotAt=Date.now()
   const ids=text.value||[],hits=icons.value||[]
   if(!ids.length&&!hits.length){
-   if(++misses>=2)clearLive()
+   resetDetection();status=text.status==='rejected'?'Texterkennung nicht verfügbar.':'Keine eindeutigen Namen oder Symbole gefunden.';updateScan()
    markState('empty');return
   }
   misses=0
   mergeDetections(ids,hits)
   live=true
-  status='Automatisch erkannt · Bitte mit dem Spiel abgleichen.'
+  status=matches.length?'Erkannte Augments · Vorlagenrang':'Erkannte Symbole'
   markState('found')
   const notice=matches.map(i=>augs()[i]?.name).filter(Boolean).join(' · ')
   if(notice&&notice!==lastNotice){
@@ -161,11 +181,13 @@ async function autoTick(){
   autoWorking=false
   if(!automatically()&&worker)forgetTemplates()
   settle()
+  if(retryScan){retryScan=false;if(automatically())autoTick(true)}
  }
 }
 function startLoop(){
- clearInterval(loopTimer)
+ clearInterval(loopTimer);retryScan=false
  if(!automatically())return
+ if(autoWorking)retryScan=true
  loopTimer=setInterval(autoTick,5000)
  autoTick()
 }
